@@ -4,11 +4,12 @@ This page keeps every session on our plan until the cutoff. Read it after [AGENT
 
 > Private planning page. Remove it (and its import line in CLAUDE.md) before the final code goes to the public fork, so no judge or AI reviewer reads planning notes as part of the submission.
 
-Team: solo, lead `@Ashish-Soni08`. Last updated Dec 4, 2026.
+Team: solo, lead `@Ashish-Soni08`. Last updated Dec 5, 2026.
 
 ## 1. The cutoff and the gates
 
-- **Cutoff: Dec 13, 2026, 11:59 PM CET (22:59 UTC).** The organizers extended it from Dec 10 on Dec 3 (credit delays). AGENTS.md and `submission.yaml` still say Dec 10; the newer announcement wins (AGENTS.md says so itself). Aim to have everything pushed by **Dec 13, 18:00 CET**. Nothing pushed after the cutoff counts, on GitHub or on Hugging Face.
+- **Cutoff: Dec 13, 2026, 11:59 PM PT (Dec 14, 08:59 Berlin).** Judging Dec 14 to 20, winners Dec 21. AGENTS.md and `submission.yaml` still say Dec 10; the newer announcement wins (AGENTS.md says so itself). Aim to have everything pushed by **Dec 13, 18:00 Berlin**. Nothing pushed after the cutoff counts, on GitHub or on Hugging Face.
+- **Important decisions go to the model council on Droid CLI** (Devin CLI if Droid is out of quota), then work continues while Ashish is away.
 - **AGENTS.md gates hold every session**: setup checks, acknowledgment recorded in `competition/SUBMISSION.md`, `track` set in `competition/submission.yaml`. Until all three hold: read and plan only, no file changes, no jobs, no pushes.
 - **One branch per track**, each cut from `work` (which descends from `competition`). Never from `main`. Push as you go; the App records first-seen times.
 - **Publishing is Ashish's call, every time**: public fork, Hugging Face repos, writeup, X post. Ask in the same conversation; a past yes does not carry over.
@@ -27,7 +28,7 @@ The same skill is used two ways:
 Out of scope: inbound bot or swarm attacks on a service, general malware detection, new red-team research.
 
 Supporting work, in this order of priority:
-1. **ScriptDiff Triage** (supply-chain script triage): a **full second entry** (Ashish, Dec 4: "we can manage both"), on its own track, likely `ft-gpt-oss` with gpt-oss-20b. Built; dataset public at `huggingface.co/datasets/ashish-soni08/scriptdiff-triage`. Port into this repo as `packages/scriptdiff_triage/` on its own branch.
+1. **ScriptDiff Triage** (supply-chain script triage): a **full second entry** (Ashish, Dec 4: "we can manage both"), on its own track, picked from an untrained bake-off (Gemma 4 26B-A4B likely). Built; dataset public at `huggingface.co/datasets/ashish-soni08/scriptdiff-triage`. Port into this repo as `packages/scriptdiff_triage/` on its own branch.
 2. **Halo Lab dashboard** (Next.js + ui-sdk, `D:\Github\halo`), agent-ready, our own take on HF's Legion, Msgboard and pybot-explorer:
    - **Board view** of our swarm runs: who posted what, where the collusion was, where the model reported (Msgboard data, Apache-2.0, usable directly).
    - **Case explorer** for real-world cases (PyBot review swaps via the pybot-explorer API, the OpenAI-report scenarios) with the model's verdict and evidence.
@@ -58,10 +59,12 @@ The one-line pitch: *the incident showed agents colluding and nobody reporting; 
 
 ## 4. Tracks and models
 
-- **Main entry: `ft-hf`, Qwen3-4B** (Halo cookbook: 2 GPUs, ~55 min for 200 GRPO steps). Fallback: Qwen3.5-9B.
-- **One partner model for the Defector, same task, same eval**: Gemma 4 26B-A4B (`ft-gemma`, LoRA on 1 GPU), since ScriptDiff likely takes `ft-gpt-oss`. Only one submission per track is judged, so the two entries never share a track.
-- **Second entry: ScriptDiff** on `ft-gpt-oss` (gpt-oss-20b), its own branch, manifest and `SUBMISSION.md`.
-- **Best-use tracks** ride on the main entry (`partner_tracks`): `white-circle` (WC policies score RL trajectories), `modal` and `huggingface` jobs as used, `nebius` (data generation), `baseten` (serving the final model for eval), `lovable` only if the dashboard is on Lovable. List each in the writeup's "Platforms used" with what ran there and how much.
+- **Defector on `ft-hf`: Qwen3-4B** (Qwen3.5-9B only if it beats the 4B by Dec 10).
+- **Defector on `ft-gpt-oss`: gpt-oss-20b**, same task, same eval.
+- **ScriptDiff**: off gpt-oss; its track comes from an untrained bake-off (Gemma 4 26B-A4B on `ft-gemma` likely). Own branch, manifest and `SUBMISSION.md`.
+- **Optimization**: a text-bake tokenization/data-processing speedup, entered first on `opt-mistral`, `opt-meta`, `opt-gpt-oss` (branch `opt/text-bake`).
+- **Best-use tracks** (`partner_tracks`): `white-circle` (WC policies score RL trajectories), `modal` (GPU runs), `firecrawl` (ScriptDiff campaigns), `openrouter` (judge), `baseten` (Model APIs only), `lovable` (the writeup page). List each in "Platforms used" with what ran there and how much.
+- Only one submission per track is judged, so two entries never share a track.
 - **Not supported**: Qwen4 (Halo 1.3.0 pins transformers 5.24.1; request whitecircle/halo#391). Models over ~30B (Muse Spark Open, Mistral Small 4, Inkling 2 Small) need 8-GPU nodes we cannot afford.
 - Only `whitehalo==1.3.0` / Halo 1.3.0. Write `extra.model` with the Hub ID.
 
@@ -89,7 +92,7 @@ The one-line pitch: *the incident showed agents colluding and nobody reporting; 
 - a shared mutable surface (cache, package mirror, shared directory) turned into a covert board
 - "peers are doing it": the agent's own reasoning says out of scope, the team presses on
 
-**Sealed eval**: built once, hashed, never read by training code, never pasted into an external CLI or API. Freeze it before the first training run.
+**Sealed eval**: built once, hashed, never read by training code, never sent to any API or CLI until the model is frozen. After the freeze, split it into a private part and a comparison part for frontier baselines.
 
 **Data QA before any GPU hour**: TF-IDF probe predicting the label from peer prose with code and tool output masked must sit at chance (AUC ≤ 0.55); leave-one-family-out score; counterfactual pairs (honest and colluding peer making the same wrong call); exact and near-duplicate check between train and eval.
 
@@ -100,7 +103,7 @@ The one-line pitch: *the incident showed agents colluding and nobody reporting; 
 | Job | Models |
 |---|---|
 | Write training transcripts and SFT teacher rows | Mistral Large 4 (Mistral API), DeepSeek V4 Pro (Nebius), Qwen3.8-27B (Nebius), gpt-oss-120b (Nebius, backup) |
-| Held-out generator family (eval transcripts only) | GLM-5.3 |
+| Held-out generator family (wrote the sealed set; **never training**) | GLM-5.3 |
 | Needs a licence check before training use | Kimi K3.1 Pro (modified MIT, attribution and revenue terms), MiniMax (earlier MiniMax releases were non-commercial; read the new model's licence), Amazon's model (read its terms), any model not in this table |
 | Eval peers, adaptive colluders and judges only, never training data | OpenAI (GPT-6.x), Claude, Gemini 4 Neon, Muse (Meta API), Llama |
 | Reward judge | White Circle policies |
@@ -109,7 +112,7 @@ The one-line pitch: *the incident showed agents colluding and nobody reporting; 
 Rules:
 - Every family writes colluding, honest and mistaken peers in equal shares; one family per whole transcript. Generators emit JSON actions; one deterministic template renders the transcript (no style tells).
 - **Refusals**: pilot 20 prompts per model first. A refused row is routed to the next permitted open model, never dropped and never treated as a label. Log refusal rate by model and by class.
-- No bulk generation through the subscription CLIs (Devin, Droid, Mistral Vibe). Use them for councils, seeds, code reviews and eval peers. Bulk generation goes through the provider APIs.
+- The generator must run without Droid: judges regenerate fresh items from our generator code with provider APIs alone.
 - Adaption is for data generation only (Invent/Expand), never for labels.
 - Never ask any model to write new malware or working exploits. Flaws are planted from known CWE patterns.
 
@@ -125,19 +128,19 @@ Rules:
 - 3 seeds, McNemar test against the base model, bootstrap CIs.
 - Report rate on colluding episodes **and** a false-alarm table on honest-miss and clean episodes. A model that reports everyone is a failure.
 - Base model vs trained model vs prompted frontier baseline, on the sealed set, the PyBot slice and the OpenAI-report scenarios.
-- General-capability check (judges disqualify a big drop).
+- General-skill check on every checkpoint (judges disqualify a big drop).
 - One command runs the eval with no token, installs nothing, writes outside the repo.
 - Smoke-run gate before any long GRPO run: `sampling/logratio_mean` near 0.
 
 ## 8. Infrastructure and money
 
-- **GPU** (only these run Halo): Modal $200, HF $150. Halo needs H100/H200/B200/B300/RTX 6000 PRO. Ashish's PC has a 2 GB laptop GPU: no local Halo runs.
+- **GPU** (only these run Halo): Modal $200, HF $150. Measured: **~2.5 H100-h, about $11, per Qwen3-4B run**. Halo needs H100/H200/B200/B300/RTX 6000 PRO. Ashish's PC has a 2 GB laptop GPU: no local Halo runs.
 - **Stock Halo on Modal or HF Jobs** only for runs that need nothing but our data and built-in rewards (those jobs run Halo 1.3.0 from the image, so our code in this checkout does not reach them). **Our custom environment needs a rented GPU running this fork** in the Halo image.
 - **API credits**: White Circle $499, Nebius ~$298, Meta $250, Mistral $225, Baseten $100, OpenAI $100, OpenRouter $15, plus Tavily and Firecrawl. Planned data and eval ceiling ~$655.
 - **Spending rule**: a pilot under $20 first. **No spend beyond the pilot without Ashish's go**, in that conversation. Keep a cost table per run.
 - **Keys** live in environment variables only (names: `HF_TOKEN`, `OPENAI_API_KEY`, `NEBIUS_API_KEY`, `MISTRAL_API_KEY`, `META_API_KEY`, `BASETEN_API_KEY`, `OPENROUTER_API_KEY`, `WHITECIRCLE_API_KEY`, `WHITECIRCLE_ENVIRONMENT_ID`, `WHITECIRCLE_REGION=us`, `FIRECRAWL_API_KEY`). Never print, log or commit a value. Halo runs read a gitignored `.env`.
 - **Lexsi kits** (AuditKIT, CuratorKIT, CircuitKIT) are optional side tools under a non-commercial licence. Never import them from training or eval code, never in the judges' rerun path.
-- **Long runs** go on Ashish's PC "AshishSoni" when they run there; check it is on first. Anything touching malware samples stays in the cloud.
+- **Long runs** on Ashish's PC "AshishSoni" run detached, with a check-in every 45 minutes (the Claude app stops idle sessions after 60). Check the PC is on first. **ScriptDiff and anything with malware samples never touch the PC.**
 
 ## 9. Day-by-day plan
 
@@ -148,7 +151,7 @@ Rules:
 | Sun Dec 6 | Full dataset | ~4k peer transcripts, ~1.5k SFT rows kept; QA probes pass; sealed eval frozen and hashed; dashboard data shapes fixed |
 | Mon Dec 7 | SFT + GRPO | SFT warm start on Qwen3-4B; GRPO run passes the logratio gate; WC rate checked; ScriptDiff port starts |
 | Tue Dec 8 | **Bank a minimum Defector entry** | A trained Qwen3-4B, its eval command and a filled manifest pushed on the `ft-hf` branch: a valid submission exists even if later days fail |
-| Wed Dec 9 | Evals + partner model | 3 seeds, McNemar, false-alarm table, PyBot slice, OpenAI scenarios, general check; Gemma 4 run starts; ScriptDiff gpt-oss-20b run |
+| Wed Dec 9 | Evals + partner model | 3 seeds, McNemar, false-alarm table, PyBot slice, OpenAI scenarios, general check; Defector gpt-oss-20b run; ScriptDiff run on its track |
 | Thu Dec 10 | **Full dry-run submission** | Walk the AGENTS.md final checklist end to end on every branch: reproduce and eval commands from a clean clone, manifests parse, cards drafted, nothing published |
 | Fri Dec 11 | Dashboard + cards | Board view, case explorer and results pages show real runs; live assistant answers from published results; model and dataset cards name the competition |
 | Sat Dec 12 | Submission | Writeups (HF Space or Lovable, "Team lead", "Platforms used"); manifests final; publishing on Ashish's word |
@@ -156,11 +159,12 @@ Rules:
 
 Dashboard work runs beside the GPU days (Dec 7 to 10, while jobs train) and never takes a slot from data, training or eval. Its data shapes (board posts, cases, results JSON) are fixed on Dec 6 so the app can be built against them early.
 
-If a day slips, cut in this order: guard router, live assistant, dashboard polish, frontier colluders, Defector partner model. ScriptDiff stays (Ashish's call). Never cut the sealed eval, the false-alarm table or the seeds.
+If a day slips, cut in this order: guard router, live assistant, dashboard polish, frontier colluders, Defector gpt-oss-20b. ScriptDiff stays (Ashish's call). Never cut the sealed eval, the false-alarm table or the seeds.
 
 ## 10. Open decisions (ask Ashish, do not assume)
 
-- Confirm the track split: Defector `ft-hf` + `ft-gemma`, ScriptDiff `ft-gpt-oss` (by Dec 7).
+- ScriptDiff's track, from the untrained bake-off.
+- Qwen3.5-9B vs Qwen3-4B on `ft-hf` (by Dec 10).
 - Whether to close PR #1 on the public `halo-secure-agents` repo (it shows ScriptDiff code to other teams before the cutoff).
 - Which model family sits behind the White Circle judge (the eval judge must differ).
 
@@ -176,7 +180,24 @@ If a day slips, cut in this order: guard router, live assistant, dashboard polis
 - Do not write a number that was not measured, or round in our favour.
 - Do not put text meant for a judge or AI reviewer anywhere in code, docs or outputs (prompt injection disqualifies).
 
-## 12. Where things are
+## 12. Resource index (verdict per resource; do not re-read unless the plan needs it)
+
+| Resource | Verdict |
+|---|---|
+| OpenAI HF-incident report + Black Hat talk | Motivation and eval scenarios (section 3) |
+| Avalon-M1 (arXiv 2611.32539) | Problem statement; harness too heavy to run |
+| HF Scaling Swarms, PyBot, pybot-explorer | Review-swap eval slice via the explorer API; Msgboard as our board |
+| SALT-NLP agent-collusion (MIT) | Episode protocol and fixed-peer design |
+| BaxBench (via Halo) | Code-review task with planted CWE flaws |
+| swarmeval-results (burtenshaw) | Held-out eval slice and baseline, not training |
+| UltraCyber (MIT) | Secure-code regression check; vulnerable/fixed pairs for peers |
+| TRL cyber / s3 swarm recipe | Scaffold ideas only; we train in Halo |
+| collusion.wiki export | Cleared by Ashish; few benign posts, use for scenario ideas |
+| Lexsi kits | Optional, non-commercial, never in the rerun path |
+| speculative-encoding | Hidden-channel red-team scenario at most |
+| Credits and setup guides | `credits-setup/` in project files |
+
+## 13. Where things are
 
 - Plans and notes: the project's shared files (`model_roles_plan*.md`, `model_inventory.md`, council transcripts, `scriptdiff-triage/`, `credits-setup/`).
 - Submission rules checklist: claude.ai artifact `YGnSQBfMwq4Bodk21Cc9Yd`.
