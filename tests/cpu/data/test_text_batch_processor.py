@@ -87,3 +87,7 @@ def test_tokenize_dataset_text_mode_drops_empty_documents_in_the_map(pack_sequen
 
     assert tokenized["input_ids"] == _expected(texts, 16, True, not pack_sequences)
     assert ("attention_mask" in tokenized.column_names) is not pack_sequences
+
+
+if __name__ == "__main__":
+    raise SystemExit(pytest.main([__file__, "-v"]))
