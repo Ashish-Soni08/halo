@@ -163,7 +163,7 @@ writeup: ""         # address of your writeup on your HuggingFace Space or on Lo
                     # a "Platforms used" section.
 artifacts: ["competition/artifacts/muse-spark-open-tokenization-cpu16.result.json"]
 agents: [{name: "Claude Code"}]
-notes: "The measure command takes about 9 minutes (532 s recorded: warm-up plus 3 interleaved launches per side); one launch is under a minute. The result file measured d4f67fc; the branch tip adds only a test commit (6060564). The row is CPU-only and ran on a Modal H100 host. This row's noise margin is wider (0.20, from launch-to-launch variance on the shared host) than on the gpt-oss and mistral rows (0.05, 0.07); the 1.45x is still outside it."           # free form: anything else the judges should know
+notes: "The measure command takes about 9 minutes (532 s recorded: warm-up plus 3 interleaved launches per side); one launch is under a minute. The result file measured d4f67fc; the branch tip adds only a test commit (6060564). The row is CPU-only and ran on a Modal H100 host. This row's noise margin is wider (0.20, its repeats varied more) than on the gpt-oss and mistral rows (0.05, 0.07); the 1.45x is still outside it."           # free form: anything else the judges should know
 limitations: "Raw-text mode only (mode: text); chat and messages datasets keep the per-row path. The gain is in the map; the tokenizer and sample loads inside the clock are unchanged."
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
