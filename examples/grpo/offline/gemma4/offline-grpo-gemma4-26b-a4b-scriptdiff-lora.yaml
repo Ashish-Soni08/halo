@@ -1,0 +1,62 @@
+# Offline GRPO: Gemma 4 26B-A4B on ScriptDiff Triage, LoRA on the attention projections, one GPU.
+# Rows: prompt / completions / rewards, sampled from the policy with vLLM and graded by scriptdiff_triage.reward.
+# Launch: python scripts/training/grpo/offline.py <this file>
+
+# --- Model ---
+model_name_or_path: google/gemma-4-26B-A4B-it
+attn_implementation: sdpa
+moe_balancing: none
+expert_parallel_size: 1
+
+# --- LoRA ---
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_target_modules: [q_proj, k_proj, v_proj, o_proj]
+
+# --- Dataset ---
+dataset:
+- /data/sd/offline_grpo_train.jsonl   
+test_size: 0.03
+
+# --- Offline GRPO ---
+advantage_method: quantile_norm
+loss_type: dapo
+kl_beta: 0.0
+initial_min_log_prob: -0.5
+drop_degenerate_groups: true
+use_chunked_grpo_logprobs: true
+
+# --- Sequence lengths ---
+max_prompt_length: 12288
+max_completion_length: 1024
+
+# --- Training ---
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+num_train_epochs: 1.0
+gradient_accumulation_steps: 32
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: true
+learning_rate: 1.0e-05
+weight_decay: 0.0
+lr_scheduler_type: cosine
+warmup_steps: 5
+
+# --- Output ---
+output_dir: /data/out/offline-grpo-gemma4-scriptdiff-lora
+save_strategy: steps
+save_steps: 50
+save_total_limit: 2
+save_only_model: true
+eval_strategy: steps
+eval_steps: 25
+logging_steps: 1
+logging_first_step: true
+report_to: none
+
+# --- Data loading ---
+dataloader_num_workers: 2
+remove_unused_columns: false
+dataloader_drop_last: true
