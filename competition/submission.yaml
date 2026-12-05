@@ -31,10 +31,10 @@ track: "ft-gemma"
 partner_tracks: []
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: ""
+title: "Gemma 4 26B-A4B trained with offline GRPO to triage hijacked npm releases"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: ""
+description: "ScriptDiff Triage (packages/scriptdiff_triage) shows a model the diff of an npm release against its last good release and asks for a verdict, an action (no action, escalate, quarantine), the harmful hunks, the hosts and a behaviour tag, scored by a label-only reward. We sampled 24 replies per train item from Gemma 4 26B-A4B with vLLM, graded them with that reward and trained a rank-64 attention LoRA with stock Halo offline GRPO (scripts/training/grpo/offline.py) on one H200. A floor on negative log-probabilities (min_log_prob -1.0) stopped the policy from learning to repeat tokens until a reply failed to parse. On the 756-item eval of campaigns first seen in 2026, held out by campaign, skill over allow-all rises from 0.673 to 0.795 and false escalations fall from 6.5% to 1.1%, while the share of malicious releases caught falls from 88.7% to 84.1%."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -54,11 +54,11 @@ base_commit: "2edfc96f20515d17341b90bbee25ac3186076df2"
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: ""       # ONE command that reproduces your result
+  command: "python packages/scriptdiff_triage/scripts/eval_vllm.py --adapter ashish-soni08/gemma-4-26b-a4b-scriptdiff-lora"       # ONE command that reproduces your result
   config: ""        # path of the configuration it uses, if any
   gpus: 1           # GPUs it needs, 1 to 8, on one node
-  hardware: ""      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
-  minutes: null     # how long the command takes on that hardware
+  hardware: "RTX 6000 PRO"      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
+  minutes: 15     # how long the command takes on that hardware
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
@@ -68,18 +68,26 @@ run:
 # and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
 # and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: ""        # what you measured, for example "tokens per second per GPU" or "task success"
-  unit: ""
-  baseline: null    # headline number WITHOUT your change (base commit, or the base model)
-  value: null       # the same WITH it
-  repeats: null     # how many times you measured each side. At least 3.
-  seed: null
-  conditions: ""    # anything else that fixes the measurement: batch size, context length, sampling settings
+  metric: "skill over allow-all on the ScriptDiff eval split (756 items, 189 malicious)"        # what you measured, for example "tokens per second per GPU" or "task success"
+  unit: "score, 0 = let every release through, 1 = perfect"
+  baseline: 0.673    # headline number WITHOUT your change (base commit, or the base model)
+  value: 0.795       # the same WITH it
+  repeats: 3     # how many times you measured each side. At least 3.
+  seed: 42
+  conditions: "eval_vllm.py defaults: dataset ashish-soni08/scriptdiff-triage@v0.2.0 eval split checked against its manifest, one reply per item, temperature 0.6, top_p 0.95, at most 2048 new tokens, eval seeds 0, 1 and 2 (value is their mean), bf16 vLLM in public.ecr.aws/whitecircle/halo:vllm-0.32.0 on one RTX 6000 PRO. Seed 42 is the training seed."    # anything else that fixes the measurement: batch size, context length, sampling settings
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
   # and 128k.
-  points: []        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
+  points:
+    - {label: "skill over allow-all, mean of seeds 0-2 (stdev base 0.002, trained 0.002)", baseline: 0.673, value: 0.795}
+    - {label: "skill over allow-all, greedy (temperature 0)", baseline: 0.680, value: 0.798}
+    - {label: "malicious releases caught (quarantined or escalated)", baseline: 0.887, value: 0.841}
+    - {label: "malicious releases quarantined", baseline: 0.817, value: 0.810}
+    - {label: "false quarantine rate on benign releases", baseline: 0.009, value: 0.004}
+    - {label: "false escalation rate on benign releases", baseline: 0.065, value: 0.011}
+    - {label: "answers that parse", baseline: 1.000, value: 1.000}
+    - {label: "mean reward", baseline: 0.880, value: 0.925}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -102,15 +110,15 @@ optimization:
 # 5. Post-training tracks                                                                         (ft-* only)
 # ------------------------------------------------------------------------------------------------------------
 finetune:
-  checkpoint: ""        # HuggingFace repo with your checkpoint or adapter. Private while you work;
+  checkpoint: "ashish-soni08/gemma-4-26b-a4b-scriptdiff-lora"        # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
-  recipe: ""            # path of the Halo config you trained with
-  command: ""           # the training command you ran. Its seed goes in result.seed.
-  dataset: ""           # where your FULL training dataset is, on HuggingFace
-  dataset_code: ""      # path of the code that generated it
-  generated_with: []    # models that generated the data, each as "<service>: <model>"
-  eval_command: ""      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
-  eval_data: ""         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
+  recipe: "examples/grpo/offline/gemma4/offline-grpo-gemma4-26b-a4b-scriptdiff-lora.yaml"            # path of the Halo config you trained with
+  command: "python scripts/training/grpo/offline.py examples/grpo/offline/gemma4/offline-grpo-gemma4-26b-a4b-scriptdiff-lora.yaml --seed=42"           # the training command you ran. Its seed goes in result.seed.
+  dataset: "https://huggingface.co/datasets/ashish-soni08/scriptdiff-gemma-offline-grpo"           # where your FULL training dataset is, on HuggingFace
+  dataset_code: "packages/scriptdiff_triage"      # path of the code that generated it
+  generated_with: ["Hugging Face Jobs (vLLM): google/gemma-4-26B-A4B-it"]    # models that generated the data, each as "<service>: <model>"
+  eval_command: "python packages/scriptdiff_triage/scripts/eval_vllm.py --adapter ashish-soni08/gemma-4-26b-a4b-scriptdiff-lora"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
+  eval_data: "https://huggingface.co/datasets/ashish-soni08/scriptdiff-triage (tag v0.2.0, data/eval.jsonl)"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
@@ -149,7 +157,7 @@ final_review: false
 #      https://huggingface.co/ address here. An archive under 10 MB can be committed instead: list its path,
 #      for example trajectories.tar.gz.
 trajectories: []
-builds_on: []       # anyone else's published work you reused. You only get credit for what you add on top.
+builds_on: ["https://github.com/DataDog/malicious-software-packages-dataset"]       # anyone else's published work you reused. You only get credit for what you add on top.
 writeup: ""         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
                     # without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
@@ -157,8 +165,8 @@ writeup: ""         # address of your writeup on your HuggingFace Space or on Lo
                     # a "Platforms used" section.
 artifacts: []       # paths with logs, traces or profiles
 agents: []          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: ""           # free form: anything else the judges should know
-limitations: ""     # free form: where it does not help, what it costs, what you did not test
+notes: "Run eval_command without --adapter to score the base model. Training rows: the dataset repo above holds data/offline_grpo_train.jsonl (232 graded groups of 24 replies; the recipe reads it from /data/sd/offline_grpo_train.jsonl) and the raw sampled replies. The ScriptDiff items are built from real hijacked npm releases (Datadog dataset, Apache-2.0) with attacker hosts rewritten under .invalid; the model only reads diffs and never runs them. A second run that adds the 60-item train_chaindrop split scored 0.780 greedy and was not submitted."           # free form: anything else the judges should know
+limitations: "The trained model catches fewer malicious releases than the base model (84.1% against 88.7%): it gives up some escalations of real hijacks for far fewer escalations of benign releases. The 95% bootstrap interval on skill is wide (about 0.56 to 0.97 for the trained model) because the eval holds 15 campaigns. One training seed. 152 of 189 eval hijacks steal credentials. The eval covers npm only, one answer per diff, no agentic install or sandbox."     # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.

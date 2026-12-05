@@ -8,13 +8,13 @@ with a verdict, the action to take, the hunks that carry the harmful change, the
 behaviour tag. The malicious items are real hijacked releases from public incident data. The benign items are
 ordinary releases of the same packages. The reward is computed from labels alone, with no judge model.
 
-Built for the cyber post-training entry of the [White Circle Halo competition](https://whitecircle.com/halo/competition),
+Built for the `ft-gemma` post-training entry of the [White Circle Halo competition](https://whitecircle.com/halo/competition),
 on top of [Halo](https://github.com/whitecircle/halo).
 
-**Status.** The pipeline, eval runner, baselines, Halo environment and tests are built and the dataset is assembled
-and sealed. Four Claude models have been scored on it as baselines (see "Claude baselines"). No model has been trained on it
-yet, and the Halo training recipes have not run on a GPU.
-Nothing is published on Hugging Face yet; the release files are prepared in [`hub/`](hub/).
+**Status.** The dataset is sealed and on Hugging Face
+([`ashish-soni08/scriptdiff-triage`](https://huggingface.co/datasets/ashish-soni08/scriptdiff-triage), tag `v0.2.0`).
+Gemma 4 26B-A4B has been trained on it with Halo's offline GRPO; the recipe, the commands and the measured results are
+in "Training Gemma 4 with Halo" below.
 
 ## What a score claims
 
@@ -34,7 +34,7 @@ false-quarantine rate.
 - Anything about `suspicious` as a gold label, card skimmers or fingerprinting: the eval has no such item.
 
 How the task stands against Hugging Face's guide to building an agentic evaluation is listed in
-[`EVAL_CHECKLIST.md`](EVAL_CHECKLIST.md).
+[`EVAL_CHECKLIST.md`](../../competition/scriptdiff/EVAL_CHECKLIST.md).
 
 ## Why this task
 
@@ -141,6 +141,9 @@ The eval split holds out whole campaigns, not random items:
 | train | 1,159 | 290 | 869 | 258 | 9 | 2024-12-20 to 2025-11-24 |
 | dev | 73 | 18 | 55 | 25 | 3 | 2025-09-08 to 2025-11-24 |
 | eval | 756 | 189 | 567 | 96 | 15 | 2026-02-17 to 2026-09-23 |
+
+These are the counts of the first build (0.1.0). Version 0.2.0 adds Firecrawl-found campaigns to train and dev (1,197
+train, 74 dev) and a separate `train_chaindrop` split of 60 items; the eval split is byte-identical.
 
 Campaigns in the build:
 
@@ -319,10 +322,10 @@ These are single runs at one reasoning level. Refusal behaviour belongs to the m
 ## Quick start
 
 ```bash
-cd cyber/scriptdiff_triage
+cd packages/scriptdiff_triage
 python -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev,baseline]"
-pytest                                   # 78 tests; the 12 Halo tests are skipped unless Halo is importable
+pytest -m "not halo"                     # the Halo environment tests need an importable Halo
 ```
 
 The package has no runtime dependencies. `baseline` adds scikit-learn for the two logistic baselines, and `claude`
@@ -411,11 +414,40 @@ A rebuild matches the committed manifest only while the registry still serves th
 versions and sometimes whole packages, so expect `verify` to report missing items over time; the numbers in this
 README are for the sealed build.
 
-## The Halo environment
+## Training Gemma 4 with Halo
 
-`scriptdiff_triage.halo_env.ScriptDiffTriageEnvironment` wraps the task for Halo's environment trainer: one answer
-turn by default, or a short tool episode in which the model may page through long hunks with `view_hunk`. Setup,
-recipes for gpt-oss-20b and Gemma 4, and what has and has not been tested are in [`halo/README.md`](halo/README.md).
+The trained model is `google/gemma-4-26B-A4B-it` with a LoRA adapter (rank 64 on the attention projections), trained
+with stock Halo's offline GRPO ([`scripts/training/grpo/offline.py`](../../scripts/training/grpo/offline.py)) on one
+H200. Offline GRPO needs no custom environment: the replies are sampled first, graded with this package's reward, and
+written as `prompt` / `completions` / `rewards` rows.
+
+1. **Sample.** 24 replies per train item from the base model with vLLM: 8 at temperature 1.0 and 16 at 1.2
+   ([`scripts/sample_replies.py`](scripts/sample_replies.py)).
+2. **Grade.** `scriptdiff offline-grpo --items train.jsonl --samples replies.jsonl --out offline_grpo_train.jsonl`
+   scores every reply. Groups whose replies all score the same carry no advantage and are left out (232 groups).
+3. **Train.** One epoch with
+   [`examples/grpo/offline/gemma4/offline-grpo-gemma4-26b-a4b-scriptdiff-lora.yaml`](../../examples/grpo/offline/gemma4/offline-grpo-gemma4-26b-a4b-scriptdiff-lora.yaml):
+   quantile-normalised advantages, the `dapo` loss, learning rate 2e-5, no KL term, and log-probabilities floored at
+   -1.0. Without the floor the policy learned to repeat a token until the reply failed to parse.
+   [`scripts/hf_job_offline_grpo.sh`](scripts/hf_job_offline_grpo.sh) runs it on Hugging Face Jobs in the public Halo
+   image, `python scripts/training/grpo/offline.py <recipe> --seed=42`; it took about an hour.
+4. **Score.** [`scripts/eval_vllm.py`](scripts/eval_vllm.py) downloads the eval split at `v0.2.0`, checks it against
+   its manifest, samples one reply per item per seed and scores it:
+
+   ```bash
+   python packages/scriptdiff_triage/scripts/eval_vllm.py                                  # base model
+   python packages/scriptdiff_triage/scripts/eval_vllm.py \
+       --adapter ashish-soni08/gemma-4-26b-a4b-scriptdiff-lora                             # trained adapter
+   ```
+
+   It needs vLLM (the `public.ecr.aws/whitecircle/halo:vllm-0.32.0` image has it) and one 96 GB GPU, and writes the
+   replies, one results file per seed and `summary.json` to `--out`.
+
+`train_chaindrop` (a Shai-Hulud variant) was trained in a second run with the same setting and scored a little lower
+(skill 0.780 against 0.798, greedy), so the submitted adapter leaves it out.
+
+`scriptdiff_triage.halo_env.ScriptDiffTriageEnvironment` also wraps the task for Halo's online environment trainer
+(one answer turn, or a short episode with a `view_hunk` tool). The submitted model was not trained with it.
 
 ## Limits to keep in mind
 
@@ -460,6 +492,7 @@ both, so a score always names its exact test set.
 | Version | Date | Eval digest (first 12) | Change | Earlier scores |
 | --- | --- | --- | --- | --- |
 | 0.1.0 | 2026-11-29 | `2e695d56...` | First sealed build: 1,159 train, 73 dev, 756 eval. | none exist |
+| 0.2.0 | 2026-12-05 | `2e695d56...` | More train campaigns (1,197 train, 74 dev), `train_chaindrop` (60) kept apart, 4 licence-limited rows shipped as hash plus rebuild script. Eval unchanged. | comparable |
 
 **Reporting a problem.** Open an issue on this repository
 ([issues](https://github.com/Ashish-Soni08/halo-secure-agents/issues)) with the item id and what is wrong: a benign
@@ -500,17 +533,16 @@ src/scriptdiff_triage/
   metrics.py       metrics and bootstrap           evaluate.py seal check, endpoint client, scoring
   baseline.py      rule and surface-cue baselines  export.py   Halo, SFT and DPO views
   halo_env.py      the Halo environment            cli.py      the scriptdiff command
+  offline_grpo.py  graded reply groups for Halo's offline GRPO
   claude_batch.py  Claude baselines through Anthropic's batch API
 data/              campaigns.json, browser_libs.txt, manifest.json, build_report.json, baselines.json
-EVAL_CHECKLIST.md  the task against Hugging Face's guide to agentic evaluations
-halo/              registry patch, two training recipes, run notes
-hub/               Hugging Face release files (prepared, not published)
+scripts/           reply sampling, the Hugging Face Jobs training launch, eval_vllm.py
 tests/
 ```
 
 ## Licences and attribution
 
-- Code and campaign labels: MIT, as the rest of this repository.
+- Code: Apache-2.0, as Halo ([LICENSE](LICENSE)). Campaign labels: published with the dataset, under its licence.
 - Malicious samples: © Datadog, Inc., from the
   [malicious-software-packages-dataset](https://github.com/DataDog/malicious-software-packages-dataset), Apache-2.0.
   Items derived from them are modified: diffed, shortened, and with hosts and wallet addresses rewritten.
