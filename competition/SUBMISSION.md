@@ -7,7 +7,7 @@ update this file in the same commit as the manifest, and state no number here th
 
 - Track: ft-gemma
 - Model: google/gemma-4-26B-A4B-it
-- Best-use tracks: none
+- Best-use tracks: firecrawl (found the new npm campaigns in dataset v0.2.0; see `partner.used` in submission.yaml)
 - Team lead: @Ashish-Soni08
 - Branch of the public fork that holds the final code: ft-gemma-scriptdiff
 
