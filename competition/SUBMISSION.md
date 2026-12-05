@@ -29,7 +29,7 @@ Halo tokenized raw-text (pretraining) documents with a per-document map, one Pyt
 python scripts/benchmarks/reference/compare.py measure gpt-oss-20b-tokenization-cpu16
 ```
 
-No GPU: the row runs on 16 pinned CPUs. Measured on an H100 machine; 3 minutes from an empty scratch root and HF cache.
+No GPU: the row runs on 16 pinned CPUs. Measured on an H100 machine; about 9 minutes from an empty scratch root and HF cache (warm-up plus 3 interleaved launches per side).
 
 ## What it builds on
 
