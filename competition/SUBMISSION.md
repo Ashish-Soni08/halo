@@ -5,38 +5,39 @@ update this file in the same commit as the manifest, and state no number here th
 
 ## Track
 
-- Track: ft-hf
-- Model: Qwen/Qwen3-4B
-- Category (optimization tracks): <!-- data-processing | tokenization | sft-step-time | async-rl | weight-sync | other -->
-- Reference row (optimization tracks): <!-- the row ID, the same value as extra.reference_row in submission.yaml -->
-- Best-use tracks: <!-- modal, baseten, nebius, openrouter, firecrawl, lovable, white-circle, or none -->
+- Track: opt-mistral
+- Model: mistralai/Mistral-Small-4-119B-2603
+- Category (optimization tracks): data-processing
+- Reference row (optimization tracks): mistral-small-4-data-processing-cpu16
+- Best-use tracks: modal, firecrawl
 - Team lead: @Ashish-Soni08
-- Branch of the public fork that holds the final code: <!-- for example work -->
+- Branch of the public fork that holds the final code: opt-mistral
 
 ## What changed and why
 
-<!-- Three to six sentences: what you changed, where in Halo, and why it is better. -->
+Halo tokenized raw-text (pretraining) documents with a per-document map, one Python tokenizer call per row, then ran a second filter pass over the whole dataset to drop empty rows. This change, in halo/data/pipeline/text_rows.py and halo/data/preprocessed/tokenization.py, tokenizes each map batch with one batched call to the Rust fast tokenizer, drops documents that would produce no ids inside the same map, declares the output features so Arrow does not infer them, and leaves out the attention_mask that packing would drop. The ids are bit-identical (the kit's batch_digests check passes on every repeat); the dataset is written once instead of twice and the per-row Python overhead is gone.
 
 ## Result
 
-<!-- The headline number without and with your change, the unit, and the conditions that fix it: GPU type and
-count, model, sequence length, batch size, seed, repeats. Then one line per measured point, slowdowns included. -->
+3,157.9 → 4,318.2 rows/s (1.37x) on `mistral-small-4-data-processing-cpu16`: rows per second over the whole pinned text sample, on 16 pinned CPUs, 3 interleaved repeats per side after one warm-up launch each, CPU only, measured on an H100 machine (Modal). Checks passed on every repeat: inputs, batch_digests, cold_launches, whole_launch.
+
+- whole sample: 3,157.9 → 4,318.2 rows/s
 
 ## How to reproduce
 
 ```bash
-# the one command from run.command in submission.yaml
+python scripts/benchmarks/reference/compare.py measure mistral-small-4-data-processing-cpu16
 ```
 
-<!-- GPUs it needs, the GPU type you measured on, and how many minutes it takes. -->
+No GPU: the row runs on 16 pinned CPUs. Measured on an H100 machine; 3 minutes from an empty scratch root and HF cache.
 
 ## What it builds on
 
-<!-- Anyone else's published work you reused, with links, or "nothing". The same entries as builds_on. -->
+Nothing.
 
 ## Limits
 
-<!-- Where it does not help, what it costs, what you did not test. -->
+Raw-text mode only (`mode: text`); chat and messages datasets keep the per-row path. The tokenizer and sample loads inside the clock are unchanged.
 
 ## Acknowledgment
 
