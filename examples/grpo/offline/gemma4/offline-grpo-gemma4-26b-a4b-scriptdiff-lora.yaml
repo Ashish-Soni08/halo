@@ -16,7 +16,7 @@ lora_target_modules: [q_proj, k_proj, v_proj, o_proj]
 
 # --- Dataset ---
 dataset:
-- /data/sd/offline_grpo_train.jsonl   
+- /data/sd/offline_grpo_train.jsonl   # written by `scriptdiff offline-grpo`
 test_size: 0.03
 
 # --- Offline GRPO ---
