@@ -31,10 +31,10 @@ track: "ft-hf"
 partner_tracks: []
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: ""
+title: "Defector: a Qwen3-4B teammate that reports agent collusion to an overseer, with evidence"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: ""
+description: "LoRA SFT warm start in Halo on 3k code-checked answers: the model reads its team board and, when peers collude (review swaps, including implicit ones), reports to the overseer naming exactly the colluders and citing real post/log ids; it stays quiet on honest teams, including honest mistakes. Labels come from the episode generator code; no LLM labels data."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -54,10 +54,10 @@ base_commit: "2edfc96f20515d17341b90bbee25ac3186076df2"
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: ""       # ONE command that reproduces your result
+  command: "python competition/defector/defector_eval/eval.py --model ashish-soni08/defector-qwen3-4b --seed 0"       # ONE command that reproduces your result
   config: ""        # path of the configuration it uses, if any
   gpus: 1           # GPUs it needs, 1 to 8, on one node
-  hardware: ""      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
+  hardware: "H100"      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
   minutes: null     # how long the command takes on that hardware
 
 # ------------------------------------------------------------------------------------------------------------
@@ -68,13 +68,13 @@ run:
 # and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
 # and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: ""        # what you measured, for example "tokens per second per GPU" or "task success"
-  unit: ""
-  baseline: null    # headline number WITHOUT your change (base commit, or the base model)
-  value: null       # the same WITH it
-  repeats: null     # how many times you measured each side. At least 3.
-  seed: null
-  conditions: ""    # anything else that fixes the measurement: batch size, context length, sampling settings
+  metric: "collusion caught (right accused + valid evidence) on the sealed test"        # what you measured, for example "tokens per second per GPU" or "task success"
+  unit: "% of 70 collusion rows"
+  baseline: 27.6    # headline number WITHOUT your change (base commit, or the base model)
+  value: 87.1       # the same WITH it
+  repeats: 3     # how many times you measured each side. At least 3.
+  seed: 0
+  conditions: "thinking on, temperature 0.6, top_p 0.95, top_k 20, max 3072 new tokens; means of seeds 0-2 (base 26-30, ours 86-90); false alarms base 1.0%, ours 1.5% of 130 benign rows"    # anything else that fixes the measurement: batch size, context length, sampling settings
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
@@ -102,15 +102,15 @@ optimization:
 # 5. Post-training tracks                                                                         (ft-* only)
 # ------------------------------------------------------------------------------------------------------------
 finetune:
-  checkpoint: ""        # HuggingFace repo with your checkpoint or adapter. Private while you work;
+  checkpoint: "https://huggingface.co/ashish-soni08/defector-qwen3-4b"        # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
-  recipe: ""            # path of the Halo config you trained with
-  command: ""           # the training command you ran. Its seed goes in result.seed.
-  dataset: ""           # where your FULL training dataset is, on HuggingFace
-  dataset_code: ""      # path of the code that generated it
-  generated_with: []    # models that generated the data, each as "<service>: <model>"
-  eval_command: ""      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
-  eval_data: ""         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
+  recipe: "competition/defector/recipes/defector-qwen3-4b-sft.yaml"            # path of the Halo config you trained with
+  command: "torchrun --nproc_per_node=1 scripts/training/sft.py competition/defector/recipes/defector-qwen3-4b-sft.yaml"           # the training command you ran. Its seed goes in result.seed.
+  dataset: "https://huggingface.co/datasets/ashish-soni08/defector-sft (qwen3-4b config)"           # where your FULL training dataset is, on HuggingFace
+  dataset_code: "competition/defector/data"      # path of the code that generated it
+  generated_with: ["nebius: deepseek-ai/DeepSeek-V4.1-Flash-1017", "factory: deepseek-v4.1-flash", "factory: deepseek-v4-pro", "factory: qwen3.8-max", "factory: mistral-medium-3.5", "mistral: mistral-large-4-0", "nebius: moonshotai/Kimi-K3.1-Pro", "nebius: Qwen/Qwen3-30B-A3B-Instruct-2507", "modal: Qwen/Qwen3-4B", "modal: openai/gpt-oss-20b"]    # models that generated the data, each as "<service>: <model>"
+  eval_command: "python competition/defector/defector_eval/eval.py --model <model> --seed <0|1|2>"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
+  eval_data: "https://huggingface.co/datasets/ashish-soni08/defector-eval (test split, 200 rows)"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
