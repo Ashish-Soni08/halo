@@ -34,7 +34,7 @@ partner_tracks: [modal, firecrawl]
 title: "Raw-text tokenization in one batched map: one tokenizer call per batch, no filter pass"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: Halo tokenized raw-text (pretraining) documents with a per-document map, one Python tokenizer call per row, then ran a second filter pass over the whole dataset to drop empty rows. This change, in halo/data/pipeline/text_rows.py and halo/data/preprocessed/tokenization.py, tokenizes each map batch with one batched call to the Rust fast tokenizer, drops documents that would produce no ids inside the same map, declares the output features so Arrow does not infer them, and leaves out the attention_mask that packing would drop. The ids are bit-identical (the kit's batch_digests check passes on every repeat); the dataset is written once instead of twice and the per-row Python overhead is gone.
+description: Halo tokenized raw-text (pretraining) documents with a per-document map, one Python tokenizer call per row, then ran a second filter pass over the whole dataset to drop empty rows. This change, in halo/data/pipeline/text_rows.py and halo/data/preprocessed/tokenization.py, tokenizes each map batch with one batched call to the Rust fast tokenizer, drops documents that would produce no ids inside the same map, declares the output features so Arrow does not infer them, and leaves out the attention_mask that packing would drop. The ids are bit-identical (the kit's batch_digests check passes on every repeat); the second pass over the dataset is gone, and the stored columns keep the integer widths the base wrote. The median launch uses 33% fewer CPU seconds than the base on this row.
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -58,7 +58,7 @@ run:
   config: "scripts/benchmarks/reference/configs/preparation-fineweb-edu.yaml"
   gpus: 1           # GPUs it needs, 1 to 8, on one node
   hardware: "H100"
-  minutes: 9
+  minutes: 2
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
@@ -71,21 +71,20 @@ result:
   metric: text-tokens per second over the whole pinned text sample, on 16 pinned CPUs
   unit: text-tokens/s
   repeats: 3
-  seed: null
-  baseline: 4329378.5
-  value: 6225108.8
+  baseline: 4495474.3
+  value: 6335069.4
   conditions: 'reference row nemotron-3.5-lightning-tokenization-cpu16 (scripts/benchmarks/reference/rows.yaml), CPU only,
     16 map workers on CPUs 0-15, a cold run of the whole sample per launch, one discarded warm-up launch per side, 3 interleaved
-    repeats per side, base 2edfc96f20515d17341b90bbee25ac3186076df2, gain 1.4379 (+43.79%): the geometric mean of the speedups
+    repeats per side, base 2edfc96f20515d17341b90bbee25ac3186076df2, gain 1.4092 (+40.92%): the geometric mean of the speedups
     of the 1 points both sides fit, a point within noise counted as 1.0 (none). Not measured: none. Checks passed on every
     repeat: inputs, batch_digests, cold_launches, whole_launch. Seconds from launch to exit, the median base/head and the
-    head''s warm-up launch: whole sample 44.3/35.8, 38.2. Seconds the head''s median saves in the clock and from launch to
-    exit: whole sample 7.4/8.5. The head''s warm-up launch in the clock over its measured median: whole sample 1.09. CPU seconds
-    in the clock per pinned CPU and second, the median base/head: whole sample 0.70/0.66 by process tree, -/- by cgroup.'
+    head''s warm-up launch: whole sample 42.2/35.0, 35.1. Seconds the head''s median saves in the clock and from launch to
+    exit: whole sample 6.8/7.2. The head''s warm-up launch in the clock over its measured median: whole sample 0.99. CPU seconds
+    in the clock per pinned CPU and second, the median base/head: whole sample 0.69/0.66 by process tree, -/- by cgroup.'
   points:
   - label: whole sample
-    baseline: 4329378.5
-    value: 6225108.8
+    baseline: 4495474.3
+    value: 6335069.4
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -161,9 +160,9 @@ writeup: "https://huggingface.co/spaces/ashish-soni08/halo-batched-text-bake"
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
-artifacts: ["competition/artifacts/nemotron-3.5-lightning-tokenization-cpu16.result.json"]
+artifacts: ["competition/artifacts/nemotron-3.5-lightning-tokenization-cpu16.result.json", "competition/artifacts/nemotron-3.5-lightning-tokenization-cpu16-logs/base-1.log", "competition/artifacts/nemotron-3.5-lightning-tokenization-cpu16-logs/base-2.log", "competition/artifacts/nemotron-3.5-lightning-tokenization-cpu16-logs/base-3.log", "competition/artifacts/nemotron-3.5-lightning-tokenization-cpu16-logs/head-1.log", "competition/artifacts/nemotron-3.5-lightning-tokenization-cpu16-logs/head-2.log", "competition/artifacts/nemotron-3.5-lightning-tokenization-cpu16-logs/head-3.log", "competition/artifacts/nemotron-3.5-lightning-tokenization-cpu16-logs/warm-up-base.log", "competition/artifacts/nemotron-3.5-lightning-tokenization-cpu16-logs/warm-up-head.log", "competition/artifacts/nemotron-3.5-lightning-tokenization-cpu16-logs/cold-measure.log", "competition/artifacts/nemotron-3.5-lightning-tokenization-cpu16-logs/cold-measure-launch.log"]
 agents: [{name: "Claude Code"}]
-notes: "The measure command takes about 9 minutes (warm-up plus 3 interleaved launches per side); one launch is under a minute. The result file measured 6060564, the commit this branch adds only its manifest to. The same code change, measured on each track's own reference row: gpt-oss-20b 1.38x, Muse Spark Open 1.45x, Mistral Small 4 1.37x (data-processing row), Gemma 4 26B-A4B 1.25x, Nemotron 3.5 Lightning 1.44x, Inkling 2 Small 1.40x, Qwen3-4B 1.44x (all tokenization rows unless noted, 16 pinned CPUs). The row uses no GPU; run.hardware names the H100 machine it ran on, as AGENTS.md asks."
+notes: "The measure command is one cold launch: about 2 minutes on a fresh checkout (97 s recorded, including the first download of the tokenizer and the text sample); a warm launch is under a minute. The result block is compare.py report's output for a compare.py run (one warm-up plus 3 interleaved launches per side, base and head in one job) on commit b2338fcbe88d; the branch tip adds only this manifest and its artifacts. The raw log of every launch, the cold measure included, is in competition/artifacts/nemotron-3.5-lightning-tokenization-cpu16-logs/. The row is CPU-only and ran on a Modal H100 host; run.hardware names that machine, as AGENTS.md asks."
 limitations: "Raw-text mode only (mode: text); chat and messages datasets keep the per-row path. The gain is in the map; the tokenizer and sample loads inside the clock are unchanged."
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
