@@ -10,6 +10,7 @@ update this file in the same commit as the manifest, and state no number here th
 - Best-use tracks: modal (round-1 sampling, training and checkpoint sweep; see `partner.used` in submission.yaml)
 - Team lead: @Ashish-Soni08
 - Branch of the public fork that holds the final code: ft-mistral-sql
+- Writeup: https://huggingface.co/spaces/ashish-soni08/sql-exec-ministral
 
 ## What changed and why
 
