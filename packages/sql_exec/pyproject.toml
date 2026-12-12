@@ -1,0 +1,18 @@
+[project]
+name = "sql-exec"
+version = "0.1.0"
+description = "Execution-graded text-to-SQL data, grader and eval for offline GRPO of Ministral-3-8B with Halo"
+license = "Apache-2.0"
+requires-python = ">=3.12"
+dependencies = ["huggingface_hub", "pandas", "pyarrow"]
+
+[project.optional-dependencies]
+gpu = ["vllm==0.32.0"]
+
+[tool.ruff]
+extend = "../../pyproject.toml"
+
+[tool.ruff.lint.per-file-ignores]
+# Every module here is a CLI: printed results are the interface, as for scripts/ in Halo.
+"*.py" = ["T20"]
+"tests/**" = ["E402", "T20"]
