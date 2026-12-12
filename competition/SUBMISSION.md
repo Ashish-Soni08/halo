@@ -52,7 +52,7 @@ One H200, about 20 minutes for three seeds plus the injection slice, in Halo's p
 ## Limits
 
 - The gain is on multi-table SQaLe-2 schemas. On the gretel slice the model is flat.
-- About 6% of sampled answers repeat themselves until they hit the 1,024-token cap, against under 0.1% for the base model.
+- About 6% of sampled answers repeat themselves until they hit the 1,024-token cap, against under 0.1% for the base model. Raising the cap to 2,048 tokens cuts that to 2.3% but leaves pass@1 where it was (44.85 vs 44.73, +0.12, 95% CI [-0.19, 0.42], three seeds): the answers still cut at 2,048 are loops.
 - Round 2 gives back round 1's IFEval gain: 64.3 strict for round 1 alone, 61.6 now, 61.2 for the base model.
 - Round 1's step 80 was chosen on eval seed 0, before the dev split existed. Round 2's pick used the dev split only.
 - SQLite only, single turn, no execution feedback at inference.
