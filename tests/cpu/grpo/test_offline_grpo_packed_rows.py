@@ -4,6 +4,7 @@ loss type, and the graph widths cover every micro-batch the run's rows can make.
 
 import itertools
 import random
+from types import SimpleNamespace
 
 import pytest
 import torch
@@ -32,6 +33,7 @@ from halo.trainers.grpo.objective.offline_loss import (
     offline_token_objective,
 )
 from halo.trainers.grpo.offline.microbatch_graphs import build_example_batch, resolve_graph_widths
+from halo.trainers.grpo.offline.offline_rules import supports_packed_rows
 
 pytestmark = pytest.mark.cpu
 
@@ -191,3 +193,19 @@ def test_example_batch_fills_its_width(width):
     assert batch[PACKED_TOKENS_KEY].shape == (1, width)
     assert int(batch[PACKED_CU_SEQ_LENS_KEY][-1] - batch[PACKED_CU_SEQ_LENS_KEY][-2]) == 1
     assert batch["advantage"].shape == batch["group_size"].shape == (4,)
+
+
+@pytest.mark.parametrize(
+    ("packed_rows", "world_size", "expected"),
+    [(None, "1", True), (None, "4", False), (True, "4", True), (False, "1", False)],
+)
+def test_unset_packed_rows_turn_on_only_on_one_process(monkeypatch, packed_rows, world_size, expected):
+    monkeypatch.setenv("WORLD_SIZE", world_size)
+    assert supports_packed_rows(SimpleNamespace(packed_rows=packed_rows), None) is expected
+
+
+def test_context_and_pipeline_parallelism_never_pack(monkeypatch):
+    monkeypatch.setenv("WORLD_SIZE", "1")
+    for cp, pp in ((True, False), (False, True)):
+        config = SimpleNamespace(is_cp_mode=cp, is_pp_mode=pp)
+        assert not supports_packed_rows(SimpleNamespace(packed_rows=True), config)

@@ -10,6 +10,7 @@ from halo.models.attention.selection import effective_attn_implementation
 from halo.models.introspection.context_window import is_bounded_length
 from halo.models.moe.family_specs import attention_reads_row_positions
 from halo.runtime.consensus import reject_across_ranks
+from halo.runtime.ranks import launcher_global_world_size
 from halo.trainers.construction.training_args_overrides import uses_evaluation
 from halo.trainers.grpo.offline.reference import ReferenceMode
 from halo.trainers.grpo.rounds.packed_rules import reject_unpackable_model
@@ -80,15 +81,19 @@ def forwards_rows_alone(args, parallelism_config, config) -> bool:
 
 def supports_packed_rows(args, parallelism_config) -> bool:
     """Whether config alone admits packed training micro-batches (``packed_rows``); the model and its attention backend
-    decide the rest at construction (:func:`find_packed_rows_refusal`)."""
+    decide the rest at construction (:func:`find_packed_rows_refusal`). Unset, it turns on only on one process."""
     if args.packed_rows is False:
         return False
-    return parallelism_config is None or not (parallelism_config.is_cp_mode or parallelism_config.is_pp_mode)
+    if parallelism_config is not None and (parallelism_config.is_cp_mode or parallelism_config.is_pp_mode):
+        return False
+    return bool(args.packed_rows) or launcher_global_world_size() == 1
 
 
 def find_packed_rows_refusal(args, parallelism_config, model, *, live_reference: bool) -> str | None:
     """Why this run's training micro-batches cannot be packed, or ``None`` when they can."""
     if not supports_packed_rows(args, parallelism_config):
+        if args.packed_rows is None and launcher_global_world_size() > 1:
+            return "unset, packed rows turn on only on one process; set packed_rows: true on a multi-process run"
         return "context and pipeline parallelism forward padded rows"
     if live_reference:
         return "the live KL reference model scores padded rows"
