@@ -40,6 +40,8 @@ Nothing.
 
 Graph replay runs only on one process with `kl_beta: 0` and no live reference model; multi-GPU, context-parallel or pipeline-parallel runs and runs with a KL term use packed rows without graphs, or the padded path. Packed rows need a FlashAttention-family implementation and a model the packed-row rules accept. Micro-batches wider than 8,192 tokens run eagerly. Capture adds about 15 to 30 s to the first step.
 
+In the image, the CPU test `tests/cpu/conventions/test_ep_grad_scoring.py::test_routing_pinned_on_its_own_picks_changes_nothing[gpt_oss]` fails the same way on the untouched `base_commit`; it covers the EP routing path, which this change does not touch.
+
 ## Acknowledgment
 
 <!-- Filled once per participant, after reading the Competition Terms and the README of this branch. -->
