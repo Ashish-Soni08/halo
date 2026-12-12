@@ -44,6 +44,13 @@ python packages/scriptdiff_triage/scripts/eval_vllm.py --adapter ashish-soni08/g
 
 One RTX 6000 PRO (96 GB), about 15 minutes for three seeds, in Halo's public vLLM image (`public.ecr.aws/whitecircle/halo:vllm-0.32.0`, pinned as `vllm-0.32.0-1.3.0`). It needs no token, downloads only public data and writes to `/tmp/scriptdiff-eval`. Leave out `--adapter` to score the base model. Our per-seed results and the training log are in [`competition/scriptdiff/artifacts/`](scriptdiff/artifacts/). Training: `python scripts/training/grpo/offline.py examples/grpo/offline/gemma4/offline-grpo-gemma4-26b-a4b-scriptdiff-lora.yaml --seed=42` on one H200 in the Halo Hopper image, with the graded rows from [`ashish-soni08/scriptdiff-gemma-offline-grpo`](https://huggingface.co/datasets/ashish-soni08/scriptdiff-gemma-offline-grpo) at `/data/sd/offline_grpo_train.jsonl`.
 
+## Data audits
+
+[`scriptdiff/AUDIT.md`](scriptdiff/AUDIT.md) has three audits, each with its script:
+- exact and near-duplicate overlap between train and eval (none found);
+- a Linkup Rewind search for each eval campaign as of the day before it was first seen (no mention found);
+- a code check of 100 random training groups against the dataset and the reward (all pass).
+
 ## What it builds on
 
 - Datadog's [malicious-software-packages-dataset](https://github.com/DataDog/malicious-software-packages-dataset) (Apache-2.0): the hijacked npm releases behind the malicious items.

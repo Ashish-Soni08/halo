@@ -1,0 +1,64 @@
+{
+ "train_rows": 1563,
+ "test_rows": 756,
+ "test": "eval@v0.2.0",
+ "shared_ids": [],
+ "shared_prompts": [],
+ "shared_packages": [],
+ "shared_familys": [],
+ "shared_campaigns": [],
+ "max_jaccard": 0.25,
+ "above_max_jaccard": [],
+ "nearest": [
+  {
+   "id": "sdt-aa83f27e465b",
+   "jaccard": 0.25,
+   "nearest_train_id": "sdt-d36b1192e1c6"
+  },
+  {
+   "id": "sdt-9ae7c0f95e86",
+   "jaccard": 0.1593,
+   "nearest_train_id": "sdt-3b34ce3cc095"
+  },
+  {
+   "id": "sdt-262d8674155c",
+   "jaccard": 0.1156,
+   "nearest_train_id": "sdt-ac2b941c6ff9"
+  },
+  {
+   "id": "sdt-4c78dd390dfc",
+   "jaccard": 0.1059,
+   "nearest_train_id": "sdt-3b34ce3cc095"
+  },
+  {
+   "id": "sdt-afa356b8d5a4",
+   "jaccard": 0.1,
+   "nearest_train_id": "sdt-d36b1192e1c6"
+  },
+  {
+   "id": "sdt-ef5b2654e17c",
+   "jaccard": 0.1,
+   "nearest_train_id": "sdt-d36b1192e1c6"
+  },
+  {
+   "id": "sdt-34ea36fad52f",
+   "jaccard": 0.093,
+   "nearest_train_id": "sdt-3b34ce3cc095"
+  },
+  {
+   "id": "sdt-0897c35733dd",
+   "jaccard": 0.0929,
+   "nearest_train_id": "sdt-6be33fe9cd48"
+  },
+  {
+   "id": "sdt-b34a7681162c",
+   "jaccard": 0.0929,
+   "nearest_train_id": "sdt-6be33fe9cd48"
+  },
+  {
+   "id": "sdt-220b2abf263c",
+   "jaccard": 0.0909,
+   "nearest_train_id": "sdt-d36b1192e1c6"
+  }
+ ]
+}

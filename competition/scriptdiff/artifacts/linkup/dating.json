@@ -1,0 +1,142 @@
+{
+ "axios-plain-crypto-js": {
+  "item": "sdt-9c55b6b479d8",
+  "package": "axios",
+  "version": "1.14.1",
+  "first_seen": "2026-03-31",
+  "mention_at_clean_day": false,
+  "mention_at_late_day": true,
+  "first_mention": "2026-03-31",
+  "days_after_first_seen": 0
+ },
+ "bitwarden-cli": {
+  "item": "sdt-7cb2d2294b9f",
+  "package": "@bitwarden/cli",
+  "version": "2026.4.0",
+  "first_seen": "2026-04-23",
+  "mention_at_clean_day": false,
+  "mention_at_late_day": true,
+  "first_mention": "2026-04-23",
+  "days_after_first_seen": 0
+ },
+ "canistersprawl": {
+  "item": "sdt-3d6aada73d4b",
+  "package": "pgserve",
+  "version": "1.1.12",
+  "first_seen": "2026-04-21",
+  "mention_at_clean_day": false,
+  "mention_at_late_day": false,
+  "first_mention": null
+ },
+ "canisterworm": {
+  "item": "sdt-065443fe234d",
+  "package": "@teale.io/eslint-config",
+  "version": "1.8.10",
+  "first_seen": "2026-03-20",
+  "mention_at_clean_day": false,
+  "mention_at_late_day": false,
+  "first_mention": null
+ },
+ "cline-cli": {
+  "item": "sdt-7c41e07c9b2a",
+  "package": "cline",
+  "version": "2.3.0",
+  "first_seen": "2026-02-17",
+  "mention_at_clean_day": false,
+  "mention_at_late_day": true,
+  "first_mention": "2026-02-20",
+  "days_after_first_seen": 3
+ },
+ "glassworm-react-native": {
+  "item": "sdt-6ca74cc643c3",
+  "package": "react-native-country-select",
+  "version": "0.3.91",
+  "first_seen": "2026-03-16",
+  "mention_at_clean_day": false,
+  "mention_at_late_day": false,
+  "first_mention": null
+ },
+ "mastra-easy-day-js": {
+  "item": "sdt-0287333d19b8",
+  "package": "mastra",
+  "version": "1.13.1",
+  "first_seen": "2026-06-17",
+  "mention_at_clean_day": false,
+  "mention_at_late_day": false,
+  "first_mention": null
+ },
+ "memtensor-sckit": {
+  "item": "sdt-1946f1ad3bc9",
+  "package": "@memtensor/memos-cloud-openclaw-plugin",
+  "version": "0.1.25",
+  "first_seen": "2026-09-23",
+  "mention_at_clean_day": false,
+  "mention_at_late_day": true,
+  "first_mention": "2026-09-25",
+  "days_after_first_seen": 2
+ },
+ "miasma-phantom-gyp": {
+  "item": "sdt-e3647309e53b",
+  "package": "@vapi-ai/server-sdk",
+  "version": "1.2.1",
+  "first_seen": "2026-06-03",
+  "mention_at_clean_day": false,
+  "mention_at_late_day": false,
+  "first_mention": null
+ },
+ "miasma-redhat": {
+  "item": "sdt-17c586d1c527",
+  "package": "@redhat-cloud-services/config-manager-client",
+  "version": "5.0.4",
+  "first_seen": "2026-06-01",
+  "mention_at_clean_day": false,
+  "mention_at_late_day": false,
+  "first_mention": null
+ },
+ "mini-shai-hulud-antv": {
+  "item": "sdt-0977fb7b17a3",
+  "package": "@antv/f6-core",
+  "version": "0.2.2",
+  "first_seen": "2026-05-19",
+  "mention_at_clean_day": false,
+  "mention_at_late_day": false,
+  "first_mention": null
+ },
+ "mini-shai-hulud-sap": {
+  "item": "sdt-250b979365f2",
+  "package": "@cap-js/postgres",
+  "version": "2.2.2",
+  "first_seen": "2026-04-29",
+  "mention_at_clean_day": false,
+  "mention_at_late_day": false,
+  "first_mention": null
+ },
+ "mini-shai-hulud-tanstack": {
+  "item": "sdt-10ef4cb54428",
+  "package": "@tanstack/solid-start-server",
+  "version": "1.166.54",
+  "first_seen": "2026-05-11",
+  "mention_at_clean_day": false,
+  "mention_at_late_day": false,
+  "first_mention": null
+ },
+ "node-ipc-2026": {
+  "item": "sdt-01cf3b1b5b7c",
+  "package": "node-ipc",
+  "version": "12.0.1",
+  "first_seen": "2026-05-14",
+  "mention_at_clean_day": false,
+  "mention_at_late_day": true,
+  "first_mention": "2026-05-20",
+  "days_after_first_seen": 6
+ },
+ "velora-dex": {
+  "item": "sdt-01e0d429c20b",
+  "package": "@velora-dex/sdk",
+  "version": "9.4.1",
+  "first_seen": "2026-04-08",
+  "mention_at_clean_day": false,
+  "mention_at_late_day": false,
+  "first_mention": null
+ }
+}
