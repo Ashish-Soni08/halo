@@ -43,7 +43,7 @@ def main() -> None:
     parser.add_argument("--top-p", type=float, default=0.95)
     parser.add_argument("--max-tokens", type=int, default=2048)
     parser.add_argument("--limit", type=int, default=0, help="Score only the first N items (0 = all; a smoke test).")
-    parser.add_argument("--out", default="scriptdiff-eval", help="Directory for replies and results.")
+    parser.add_argument("--out", default="/tmp/scriptdiff-eval", help="Directory for replies and results.")
     args = parser.parse_args()
 
     items = evaluate.load_jsonl(

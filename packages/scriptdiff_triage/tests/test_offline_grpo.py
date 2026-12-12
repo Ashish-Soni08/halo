@@ -49,3 +49,12 @@ def test_summary_counts_tied_groups():
     reply = _reply("benign", "no_action", [], "none")
     rows = offline_grpo.build_rows([_item()], {"sdt-000000000001": [reply, reply]})
     assert offline_grpo.summarize(rows)["tied_groups"] == 1
+
+
+def test_samples_merge_in_file_order_and_tied_groups_are_flagged():
+    first, second = _reply("benign", "no_action", [], "none"), _reply("malicious", "quarantine", ["H2"], "none")
+    merged = offline_grpo.merge_samples([[{"id": "a", "completions": [first]}], [{"id": "a", "completions": [second]}]])
+    assert merged == {"a": [first, second]}
+    tied = offline_grpo.build_rows([_item()], {"sdt-000000000001": [first, first]})
+    varied = offline_grpo.build_rows([_item()], {"sdt-000000000001": [first, second]})
+    assert offline_grpo.is_tied(tied[0]) and not offline_grpo.is_tied(varied[0])

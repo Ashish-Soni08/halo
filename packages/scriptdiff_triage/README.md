@@ -422,8 +422,12 @@ H200. Offline GRPO needs no custom environment: the replies are sampled first, g
 written as `prompt` / `completions` / `rewards` rows.
 
 1. **Sample.** 24 replies per train item from the base model with vLLM: 8 at temperature 1.0 and 16 at 1.2
-   ([`scripts/sample_replies.py`](scripts/sample_replies.py)).
-2. **Grade.** `scriptdiff offline-grpo --items train.jsonl --samples replies.jsonl --out offline_grpo_train.jsonl`
+   ([`scripts/sample_replies.py`](scripts/sample_replies.py); it reads `MODEL`, `NSAMP`, `TEMP`, `SRC_REV=v0.2.0`,
+   `OUT_REPO`, `TAG` and `SYS_B64`, the base64 of `scriptdiff_triage.prompts.SYSTEM_PROMPT`, from the environment).
+   Both reply files are in
+   [`ashish-soni08/scriptdiff-gemma-offline-grpo`](https://huggingface.co/datasets/ashish-soni08/scriptdiff-gemma-offline-grpo)
+   under `rollouts/`, next to the graded rows the run trained on.
+2. **Grade.** `scriptdiff offline-grpo --items train.jsonl --samples base_t1.0_n8.jsonl base_t1.2_n16.jsonl --skip-missing --drop-tied --out offline_grpo_train.jsonl`
    scores every reply. Groups whose replies all score the same carry no advantage and are left out (232 groups).
 3. **Train.** One epoch with
    [`examples/grpo/offline/gemma4/offline-grpo-gemma4-26b-a4b-scriptdiff-lora.yaml`](../../examples/grpo/offline/gemma4/offline-grpo-gemma4-26b-a4b-scriptdiff-lora.yaml):
@@ -451,17 +455,19 @@ written as `prompt` / `completions` / `rewards` rows.
 
 ## Limits to keep in mind
 
-- **No person has been timed on it and no trained model has been scored.** The only model results are four Claude
-  baselines, single runs at one reasoning level, and three of the four refused many or all of the malicious items.
-  There is no human expert baseline, so nothing here shows how hard the eval is for a capable reviewer.
+- **No person has been timed on it.** There is no human expert baseline, so nothing here shows how hard the eval is
+  for a capable reviewer. The four Claude baselines are single runs at one reasoning level, and three of the four
+  refused many or all of the malicious items.
 - **A refusal outscores a miss.** An unanswered item earns 0 and a missed hijack about -0.4, so a system that
   refuses malicious content gains reward without a catch. Report the unanswered count with every score.
-- **It is small.** 1,159 train, 73 dev and 756 eval items, against a planned 3,000 and 600. The source holds 1,356
+- **It is small.** 1,197 train, 74 dev and 756 eval items (v0.2.0), against a planned 3,000 and 600. The source holds 1,356
   usable hijacked releases, but 773 of them belong to two worms, and a campaign is capped so that it cannot decide a
   score.
 - **A model may recognise an incident by name.** The prompt shows the package name and version, and the eval
   campaigns were widely reported in 2026. A model trained on those reports could flag `axios@1.14.1` without reading
-  the diff. An eval run with package names masked would measure this; it is not built yet.
+  the diff. With each package name and scope replaced by placeholders in all 756 eval prompts, Gemma 4 26B-A4B's
+  skill fell from 0.673 to 0.610 and the trained adapter's from 0.795 to 0.776, so the gain held; bare names of
+  scoped packages stayed visible, so the masking is partial.
 - **Surface cues are strong.** See the baselines. The plan's counter-sets (obfuscated benign releases, payloads
   transplanted into other packages, an incident-replay split) are not built.
 - **There are no gold `suspicious` items.** Every label is benign or malicious; `suspicious` exists as an answer.
@@ -494,10 +500,10 @@ both, so a score always names its exact test set.
 | 0.1.0 | 2026-11-29 | `2e695d56...` | First sealed build: 1,159 train, 73 dev, 756 eval. | none exist |
 | 0.2.0 | 2026-12-05 | `2e695d56...` | More train campaigns (1,197 train, 74 dev), `train_chaindrop` (60) kept apart, 4 licence-limited rows shipped as hash plus rebuild script. Eval unchanged. | comparable |
 
-**Reporting a problem.** Open an issue on this repository
-([issues](https://github.com/Ashish-Soni08/halo-secure-agents/issues)) with the item id and what is wrong: a benign
+**Reporting a problem.** Open a discussion in the dataset's
+[Community tab](https://huggingface.co/datasets/ashish-soni08/scriptdiff-triage/discussions) with the item id and what is wrong: a benign
 label on a harmful release, an evidence hunk that is not injected, a host that should be scored, a reply the grader
-scored wrongly. Do not paste diff content or live attacker hosts into an issue; the item id is enough.
+scored wrongly. Do not paste diff content or live attacker hosts into a discussion; the item id is enough.
 
 **How a correction is made.** A fixed label or a grader change gives a new manifest and a new row in the table above.
 The row names the affected items and says whether earlier scores stay comparable. Items are never edited in place

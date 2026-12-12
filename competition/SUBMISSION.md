@@ -10,6 +10,7 @@ update this file in the same commit as the manifest, and state no number here th
 - Best-use tracks: firecrawl (found the new npm campaigns in dataset v0.2.0; see `partner.used` in submission.yaml)
 - Team lead: @Ashish-Soni08
 - Branch of the public fork that holds the final code: ft-gemma-scriptdiff
+- Writeup: https://huggingface.co/spaces/ashish-soni08/scriptdiff-gemma-triage
 
 ## What changed and why
 
@@ -17,18 +18,23 @@ ScriptDiff Triage ([`packages/scriptdiff_triage`](../packages/scriptdiff_triage/
 
 ## Result
 
-Skill over allow-all on the 756-item eval split (campaigns first seen in 2026, held out by campaign; 0 means letting every release through, 1 is perfect): **0.673 base, 0.795 trained**. Mean of eval seeds 0, 1 and 2 at temperature 0.6, top_p 0.95, one reply per item, bf16 vLLM on one RTX 6000 PRO; training seed 42.
+The adapter calls the same share of attacks malicious as the base model and raises far fewer alarms on benign releases. It is a false-alarm reduction, not a detection gain. Sealed eval split: 756 releases, 189 attacks from 15 campaigns first seen in 2026, held out by campaign. Each number is the mean of eval seeds 0, 1 and 2 at temperature 0.6, top_p 0.95, one reply per item, bf16 vLLM on one RTX 6000 PRO. Submitted adapter: training seed 42, trained and submitted on Dec 5 before seeds 1 and 2 existed (those were trained only to measure variance).
 
-| Measure | Base | Trained |
+| Measure | Base | Trained (seed 42) |
 | --- | ---: | ---: |
-| Skill over allow-all, seeds 0-2 (stdev 0.002 both) | 0.673 | 0.795 |
-| Skill over allow-all, greedy | 0.680 | 0.798 |
-| Malicious releases caught | 0.887 | 0.841 |
-| Malicious releases quarantined | 0.817 | 0.810 |
+| Skill over allow-all (0 = let everything through, 1 = perfect) | 0.673 | 0.795 |
+| Skill over allow-all, mean of training seeds 42, 1, 2 | 0.673 | 0.790 |
+| Attacks called malicious | 0.817 | 0.810 |
+| Any alarm on a benign release (suspicious or malicious) | 0.074 | 0.015 |
+| False escalation rate (benign called suspicious) | 0.065 | 0.011 |
 | False quarantine rate | 0.009 | 0.004 |
-| False escalation rate | 0.065 | 0.011 |
+| Attacks flagged (suspicious or malicious) | 0.887 | 0.841 |
 | Answers that parse | 1.000 | 1.000 |
 | Mean reward | 0.880 | 0.925 |
+
+General check: IFEval strict accuracy is 89.8 for both the base and the adapter (541 prompts, one seed).
+
+The fall in flagged attacks is one campaign: 30 Mastra / easy-day-js releases whose diff only adds a dependency. Neither model ever calls them malicious; the base sometimes called them suspicious, the adapter almost never does.
 
 ## How to reproduce
 
@@ -36,7 +42,7 @@ Skill over allow-all on the 756-item eval split (campaigns first seen in 2026, h
 python packages/scriptdiff_triage/scripts/eval_vllm.py --adapter ashish-soni08/gemma-4-26b-a4b-scriptdiff-lora
 ```
 
-One RTX 6000 PRO (96 GB), about 15 minutes for three seeds, in an image with vLLM (`public.ecr.aws/whitecircle/halo:vllm-0.32.0`). Leave out `--adapter` to score the base model. Training: `python scripts/training/grpo/offline.py examples/grpo/offline/gemma4/offline-grpo-gemma4-26b-a4b-scriptdiff-lora.yaml --seed=42` on one H200 in the Halo Hopper image, with the graded rows from [`ashish-soni08/scriptdiff-gemma-offline-grpo`](https://huggingface.co/datasets/ashish-soni08/scriptdiff-gemma-offline-grpo) at `/data/sd/offline_grpo_train.jsonl`.
+One RTX 6000 PRO (96 GB), about 15 minutes for three seeds, in Halo's public vLLM image (`public.ecr.aws/whitecircle/halo:vllm-0.32.0`, pinned as `vllm-0.32.0-1.3.0`). It needs no token, downloads only public data and writes to `/tmp/scriptdiff-eval`. Leave out `--adapter` to score the base model. Our per-seed results and the training log are in [`competition/scriptdiff/artifacts/`](scriptdiff/artifacts/). Training: `python scripts/training/grpo/offline.py examples/grpo/offline/gemma4/offline-grpo-gemma4-26b-a4b-scriptdiff-lora.yaml --seed=42` on one H200 in the Halo Hopper image, with the graded rows from [`ashish-soni08/scriptdiff-gemma-offline-grpo`](https://huggingface.co/datasets/ashish-soni08/scriptdiff-gemma-offline-grpo) at `/data/sd/offline_grpo_train.jsonl`.
 
 ## What it builds on
 
@@ -44,8 +50,9 @@ One RTX 6000 PRO (96 GB), about 15 minutes for three seeds, in an image with vLL
 
 ## Limits
 
-- The trained model catches fewer malicious releases than the base (0.841 against 0.887). It gives up some escalations of real hijacks for far fewer escalations of benign releases.
-- The bootstrap interval on skill is wide because the eval holds 15 campaigns. There is one training seed.
+- Not a better detector: the gain is on benign releases. Sampling the base model three times and flagging only near-unanimous malicious verdicts reaches a similar operating point; the adapter gets there in one run.
+- Dependency-only attacks (31 eval items) are missed by both models, and the adapter no longer calls them suspicious. It must not be the only gate.
+- 65 of the 189 eval attacks descend from Shai-Hulud worm campaigns that also appear in train. With 15 campaigns, the campaign-clustered interval on the skill gain touches zero; the false-alarm reduction's does not.
 - npm only, one answer per diff; the model never installs or runs anything.
 
 ## Acknowledgment

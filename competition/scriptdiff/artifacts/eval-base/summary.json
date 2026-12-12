@@ -1,0 +1,29 @@
+{
+ "system": "google/gemma-4-26B-A4B-it",
+ "split": "eval",
+ "items": 756,
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "temperature": 0.6,
+ "mean": {
+  "skill_over_allow_all": 0.6729779403079571,
+  "malicious_caught": 0.8871252204585538,
+  "malicious_recall": 0.8165784832451499,
+  "false_quarantine_rate": 0.008818342151675485,
+  "false_escalation_rate": 0.06525573192239859,
+  "answer_parsed_rate": 0.9995590828924162,
+  "mean_reward": 0.8803209184908533
+ },
+ "stdev": {
+  "skill_over_allow_all": 0.0018282505302081803,
+  "malicious_caught": 0.0030547633290456066,
+  "malicious_recall": 0.0030547633290456708,
+  "false_quarantine_rate": 0.001763668430335097,
+  "false_escalation_rate": 0.003527336860670194,
+  "answer_parsed_rate": 0.0007636908322613857,
+  "mean_reward": 0.0006690782402568495
+ }
+}

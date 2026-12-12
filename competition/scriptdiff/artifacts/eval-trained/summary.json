@@ -1,0 +1,29 @@
+{
+ "system": "google/gemma-4-26B-A4B-it + ashish-soni08/gemma-4-26b-a4b-scriptdiff-lora",
+ "split": "eval",
+ "items": 756,
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "temperature": 0.6,
+ "mean": {
+  "skill_over_allow_all": 0.7947791792180959,
+  "malicious_caught": 0.8412698412698413,
+  "malicious_recall": 0.8095238095238094,
+  "false_quarantine_rate": 0.003527336860670194,
+  "false_escalation_rate": 0.011169900058788948,
+  "answer_parsed_rate": 1.0,
+  "mean_reward": 0.9248960777726728
+ },
+ "stdev": {
+  "skill_over_allow_all": 0.0015629196166949987,
+  "malicious_caught": 0.0,
+  "malicious_recall": 0.005291005291005291,
+  "false_quarantine_rate": 0.0030547633290456387,
+  "false_escalation_rate": 0.003671368605760375,
+  "answer_parsed_rate": 0.0,
+  "mean_reward": 0.0005719760445972153
+ }
+}

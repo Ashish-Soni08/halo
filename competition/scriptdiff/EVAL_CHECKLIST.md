@@ -14,7 +14,7 @@ but in a thinner form.
 
 | Step in the guide | Status | Where, or what is missing |
 | --- | --- | --- |
-| 1. Define a narrow claim | Meets | "What a score claims" in the [README](README.md), with what a score does not claim. |
+| 1. Define a narrow claim | Meets | "What a score claims" in the [README](../../packages/scriptdiff_triage/README.md), with what a score does not claim. |
 | 2. Find a starting task | Partly | No existing task was adopted whole. The parts are existing ones: Datadog's public incident samples for the data, Halo's environment base class for the episode. |
 | 3. Run it unchanged: the reference solution, then one model | Meets | The reference answers run and earn 1.0 on all 1,988 items. Four Claude models were then run unchanged on the dev split and the eval split ("Claude baselines" in the README). |
 | 4. Adapt the task | Meets | The adaptations are written down: one predecessor rule and one rendering budget for both classes, host rewriting, campaign caps, the date cut that moved. |

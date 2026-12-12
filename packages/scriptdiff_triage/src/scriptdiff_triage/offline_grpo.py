@@ -40,9 +40,23 @@ def build_rows(items: Iterable[Mapping], samples: Mapping[str, list[str]]) -> li
     return rows
 
 
+def merge_samples(sample_files: Iterable[Iterable[Mapping]]) -> dict[str, list[str]]:
+    """Each item's replies from several sampling runs, concatenated in the order the files are given."""
+    merged: dict[str, list[str]] = {}
+    for rows in sample_files:
+        for row in rows:
+            merged.setdefault(row["id"], []).extend(row["completions"])
+    return merged
+
+
+def is_tied(row: Mapping) -> bool:
+    """A group whose replies all earn the same reward carries no advantage."""
+    return len(set(row["rewards"])) == 1
+
+
 def summarize(rows: list[dict]) -> dict:
     """Counts a run is checked on before training: groups, and groups whose rewards all tie (no signal)."""
-    tied = sum(1 for row in rows if len(set(row["rewards"])) == 1)
+    tied = sum(1 for row in rows if is_tied(row))
     replies = sum(len(row["rewards"]) for row in rows)
     return {
         "groups": len(rows),

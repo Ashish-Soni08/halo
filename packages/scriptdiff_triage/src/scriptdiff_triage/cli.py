@@ -264,13 +264,15 @@ def _export(args: argparse.Namespace) -> None:
 
 def _offline_grpo(args: argparse.Namespace) -> None:
     items = [item for path in args.items for item in evaluate.load_jsonl(Path(path))]
-    samples = {row["id"]: row["completions"] for row in evaluate.load_jsonl(Path(args.samples))}
+    samples = offline_grpo.merge_samples(evaluate.load_jsonl(Path(path)) for path in args.samples)
     if args.skip_missing:
         missing = [item["id"] for item in items if not samples.get(item["id"])]
         items = [item for item in items if samples.get(item["id"])]
         if missing:
             print(f"skipped {len(missing)} items without samples")
     rows = offline_grpo.build_rows(items, samples)
+    if args.drop_tied:
+        rows = [row for row in rows if not offline_grpo.is_tied(row)]
     evaluate.write_jsonl(Path(args.out), rows)
     print(json.dumps(offline_grpo.summarize(rows)))
 
@@ -381,9 +383,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     groups = stages.add_parser("offline-grpo", help="Grade sampled replies into Halo offline GRPO rows.")
     groups.add_argument("--items", nargs="+", required=True, help="Split files the replies answer.")
-    groups.add_argument("--samples", required=True, help="JSONL of {id, completions} rows.")
+    groups.add_argument(
+        "--samples", nargs="+", required=True, help="JSONL files of {id, completions} rows, merged in order."
+    )
     groups.add_argument("--out", required=True)
     groups.add_argument("--skip-missing", action="store_true", help="Leave out items that have no samples.")
+    groups.add_argument("--drop-tied", action="store_true", help="Leave out groups whose rewards all tie.")
     groups.set_defaults(handler=_offline_grpo)
     return parser
 
