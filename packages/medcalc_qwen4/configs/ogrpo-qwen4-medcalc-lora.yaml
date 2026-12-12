@@ -1,0 +1,48 @@
+# Offline GRPO LoRA: Qwen4-35B-A3B on MedCalc-Bench Verified train, one H200.
+# Rows: prompt/completions/rewards from Qwen4's own sampled replies (build_ogrpo.py); reward = correct and finished,
+# minus a small length term. Recipe follows the ScriptDiff offline-GRPO settings (dapo, quantile_norm, kl 0, floor -1.0).
+model_name_or_path: Qwen/Qwen4-35B-A3B
+text_only_model: true
+tokenizer_subfolder: tokenizer-compat
+attn_implementation: sdpa
+moe_balancing: none
+
+dataset:
+- /data/sft/sft_train.jsonl
+test_size: 0.02
+
+loss_type: dapo
+advantage_method: quantile_norm
+kl_beta: 0.0
+initial_min_log_prob: -0.5
+min_log_prob: -1.0
+
+use_peft: true
+lora_r: 32
+lora_alpha: 64
+lora_target_modules: [q_proj, k_proj, v_proj, o_proj, in_proj_qkv, in_proj_z, in_proj_a, in_proj_b, out_proj]
+
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 16
+gradient_checkpointing: true
+num_train_epochs: 1.0
+learning_rate: 2.0e-05
+lr_scheduler_type: cosine
+warmup_steps: 5
+seed: 42
+
+max_prompt_length: 4096
+max_completion_length: 6144
+
+save_strategy: epoch
+eval_strategy: "no"
+save_total_limit: 1
+save_only_model: true
+output_dir: /data/out/ogrpo-qwen4-medcalc-lora
+
+logging_steps: 1
+logging_first_step: true
+report_to: none
+remove_unused_columns: false
+dataloader_num_workers: 2
