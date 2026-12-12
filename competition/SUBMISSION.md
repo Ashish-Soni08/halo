@@ -5,41 +5,43 @@ update this file in the same commit as the manifest, and state no number here th
 
 ## Track
 
-- Track: <!-- for example opt-gemma or ft-gpt-oss -->
-- Model: <!-- its Hub ID, for example openai/gpt-oss-20b: the same value as extra.model in submission.yaml -->
-- Category (optimization tracks): <!-- data-processing | tokenization | sft-step-time | async-rl | weight-sync | other -->
-- Reference row (optimization tracks): <!-- the row ID, the same value as extra.reference_row in submission.yaml -->
-- Best-use tracks: <!-- modal, baseten, nebius, openrouter, firecrawl, lovable, white-circle, or none -->
-- Team lead: <!-- @github-handle -->
-- Branch of the public fork that holds the final code: <!-- for example work -->
+- Track: opt-hf
+- Model: Qwen/Qwen3-4B-Instruct-2507
+- Category (optimization tracks): other
+- Reference row (optimization tracks): qwen3-4b-offline-grpo-1gpu
+- Best-use tracks: none
+- Team lead: @Ashish-Soni08
+- Branch of the public fork that holds the final code: opt-hf-offline-grpo
 
 ## What changed and why
 
-<!-- Three to six sentences: what you changed, where in Halo, and why it is better. -->
+Offline GRPO ran each micro-batch as a padded batch and paid a host-bound launch cost on every layer: at batch 1 on one H200 the GPU was busy about a quarter of each step. The offline GRPO collator now also lays each micro-batch out as one varlen sequence on the dataloader workers. The step runs one FlashAttention varlen forward with explicit `cu_seq_lens` and no padding, and the chunked fp32 head scores only the completion tokens. Each scored token is reduced as a one-token row, so grpo, dapo and dr_grpo give the padded objective; a CPU test checks the loss and the gradients against the padded path. On one process with `kl_beta: 0`, each bucketed packed width up to 8,192 tokens gets one CUDA graph of the forward and backward, captured at the first step in a shared memory pool, so a step replays one graph instead of launching each kernel from the host. The padded layout still feeds the layout digest, so `batch_digests` is unchanged. `packed_rows` and `graphed_microbatches` (on by default where supported) switch each part off.
 
 ## Result
 
-<!-- The headline number without and with your change, the unit, and the conditions that fix it: GPU type and
-count, model, sequence length, batch size, seed, repeats. Then one line per measured point, slowdowns included. -->
+7.16 → 18.4 samples/s/GPU (geometric mean over the row's points, 2.574x) on `qwen3-4b-offline-grpo-1gpu`: one H200, Qwen/Qwen3-4B-Instruct-2507, 6,144 max tokens, 100 steps, seed 42, 3 interleaved repeats per side after one warm-up launch per side per point. Checks passed on every repeat: finite_loss, batch_digests, step1_loss, loss_mean.
+
+- seq 6k, batch 1: 4.5 → 11.7 samples/s/GPU
+- seq 6k, batch 8: 11.4 → 29.0 samples/s/GPU
 
 ## How to reproduce
 
 ```bash
-# the one command from run.command in submission.yaml
+python scripts/benchmarks/reference/compare.py measure qwen3-4b-offline-grpo-1gpu --point 6144x1
 ```
 
-<!-- GPUs it needs, the GPU type you measured on, and how many minutes it takes. -->
+One GPU, measured on an H200; about 5 minutes from an empty scratch root and HF cache.
 
 ## What it builds on
 
-<!-- Anyone else's published work you reused, with links, or "nothing". The same entries as builds_on. -->
+Nothing.
 
 ## Limits
 
-<!-- Where it does not help, what it costs, what you did not test. -->
+Graph replay runs only on one process with `kl_beta: 0` and no live reference model; multi-GPU, context-parallel or pipeline-parallel runs and runs with a KL term use packed rows without graphs, or the padded path. Packed rows need a FlashAttention-family implementation and a model the packed-row rules accept. Micro-batches wider than 8,192 tokens run eagerly. Capture adds about 15 to 30 s to the first step.
 
 ## Acknowledgment
 
 <!-- Filled once per participant, after reading the Competition Terms and the README of this branch. -->
 
-- Rules read and accepted by: <!-- @github-handle, YYYY-MM-DD -->
+- Rules read and accepted by: @Ashish-Soni08, 2026-12-04

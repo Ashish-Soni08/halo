@@ -23,7 +23,7 @@ schema: 1
 #   optimization    opt-<model>   make Halo train that model faster or with less memory
 #   post-training   ft-<model>    post-train that model with Halo so it gets better at something useful
 # The models: gpt-oss, gemma, mistral, inkling, nemotron, hf, meta.
-track: ""
+track: "opt-hf"
 
 # Best-use tracks this project also enters, one per partner platform you used:
 #   modal, baseten, nebius (Token Factory), openrouter, firecrawl, lovable, white-circle
@@ -31,15 +31,15 @@ track: ""
 partner_tracks: []
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: ""
+title: "Offline GRPO: packed varlen micro-batches and CUDA-graph replay of the step"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: ""
+description: "Offline GRPO ran each micro-batch as a padded [rows, longest row] batch and paid a host-bound launch cost on every layer: on one H200 at batch 1 the GPU was busy about 47 ms of a 210 ms step. This change, in halo/trainers/grpo/offline/ (trainer.py, offline_rules.py and a new microbatch_graphs.py), halo/data/collators/offline_grpo.py, halo/configs/grpo_offline.py and scripts/training/grpo/offline.py, does two things. (1) Packed rows: the collator, on the dataloader workers, also lays the micro-batch out as one varlen sequence (cu_seq_lens, position ids, scored-slot indices), so the step runs one FlashAttention varlen forward with explicit cu_seq_lens and no padding, and the chunked fp32 head scores only the completion tokens. Each scored token is reduced as a one-token row, so grpo, dapo and dr_grpo give the padded objective; a CPU test checks loss and gradients against the padded path for every loss type. (2) Graph replay: packed widths are bucketed, and on one process with kl_beta 0 each bucket width up to 8,192 tokens gets one CUDA graph of forward plus backward, captured at the first step from synthetic batches in a shared memory pool, with persistent gradient buffers; a micro-batch whose width has no graph runs eagerly. The padded layout still feeds the layout digest, so batch_digests is unchanged. The config keys packed_rows and graphed_microbatches (on by default where supported) switch each part off."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
 # and the submitted commit is your submission.
-base_commit: ""
+base_commit: "2edfc96f20515d17341b90bbee25ac3186076df2"
 
 # ------------------------------------------------------------------------------------------------------------
 # 2. How we run it                                                                              (every track)
@@ -54,11 +54,11 @@ base_commit: ""
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: ""       # ONE command that reproduces your result
-  config: ""        # path of the configuration it uses, if any
+  command: "python scripts/benchmarks/reference/compare.py measure qwen3-4b-offline-grpo-1gpu --point 6144x1"  # ONE command that reproduces your result
+  config: "scripts/benchmarks/reference/configs/qwen3-4b-offline-grpo-1gpu.yaml"  # path of the configuration it uses, if any
   gpus: 1           # GPUs it needs, 1 to 8, on one node
-  hardware: ""      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
-  minutes: null     # how long the command takes on that hardware
+  hardware: "H200"  # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
+  minutes: 5        # how long the command takes on that hardware
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
@@ -68,18 +68,30 @@ run:
 # and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
 # and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: ""        # what you measured, for example "tokens per second per GPU" or "task success"
-  unit: ""
-  baseline: null    # headline number WITHOUT your change (base commit, or the base model)
-  value: null       # the same WITH it
-  repeats: null     # how many times you measured each side. At least 3.
-  seed: null
-  conditions: ""    # anything else that fixes the measurement: batch size, context length, sampling settings
-  # Every point you measured, slowdowns included, and every point your category requires. A submission that
-  # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
-  # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
-  # and 128k.
-  points: []        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
+  metric: samples per second per GPU, geometric mean over the reference row's points
+  unit: samples/s/GPU
+  repeats: 3
+  seed: 42
+  baseline: 7.16
+  value: 18.4
+  conditions: 'reference row qwen3-4b-offline-grpo-1gpu (scripts/benchmarks/reference/rows.yaml), 100 steps, one discarded
+    warm-up launch per side per point, 3 interleaved repeats per side, base 2edfc96f20515d17341b90bbee25ac3186076df2, gain
+    2.5740 (+157.40%): the geometric mean of the speedups of the 2 points both sides fit, a point within noise counted as
+    1.0 (none). Not measured: none. Checks passed on every repeat: finite_loss, batch_digests, step1_loss, loss_mean. Peak
+    allocated GiB, base/head: seq 6k, batch 1 31.5/31.3; seq 6k, batch 8 31.6/32.0. Median seconds from launch to the end
+    of step 1, base/head: seq 6k, batch 1 40.0/54.3; seq 6k, batch 8 40.8/69.7. Median seconds from launch to the start of
+    the measured window, base/head: seq 6k, batch 1 41.0/54.7; seq 6k, batch 8 43.5/70.8. Step-1 gradient norm, the base''s
+    median and range and the head''s median, printed and not judged: seq 6k, batch 1 3.3 (3.3 to 3.3)/3.3; seq 6k, batch 8
+    1.4 (1.4 to 1.4)/1.4. The update record, printed and not judged: the fewest parameters an optimizer step ran over while
+    they held a gradient, base/head, and whether every repeat''s optimizer steps matched the first base repeat''s: seq 6k,
+    batch 1 398/398, as the first base repeat; seq 6k, batch 8 398/398, as the first base repeat.'
+  points:
+  - label: seq 6k, batch 1
+    baseline: 4.5
+    value: 11.7
+  - label: seq 6k, batch 8
+    baseline: 11.4
+    value: 29.0
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -89,12 +101,12 @@ optimization:
   # A reference row gives it (README, "Measuring an optimization").
   # You are compared with submissions of the same category. Mistral Small 4 and Nemotron have no online RL in Halo
   # yet: for them async-rl means offline RL (offline GRPO) and weight-sync means weight loading only.
-  category: ""
+  category: "other"
   # We recommend FineWeb to test on. Name the dataset and subset you measured on, and if it is not FineWeb,
   # explain why in `dataset_reason`.
-  dataset: ""
-  subset: ""
-  dataset_reason: ""
+  dataset: "openbmb/UltraFeedback"
+  subset: "train"
+  dataset_reason: "A training row: it trains on the data of the recipe it derives from (the rollout set of nemotron-3.5-lightning-offline-grpo-ep8, UltraFeedback prompts with scored completions), which FineWeb's raw text cannot replace."
   post: ""          # Optional: address of your post on X (https://x.com/<you>/status/<number>) about your
                     # optimization, with a link to your writeup. Recommended for your final submission.
 
@@ -155,11 +167,11 @@ writeup: ""         # address of your writeup on your HuggingFace Space or on Lo
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
-artifacts: []       # paths with logs, traces or profiles
-agents: []          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: ""           # free form: anything else the judges should know
-limitations: ""     # free form: where it does not help, what it costs, what you did not test
+artifacts: ["competition/artifacts/qwen3-4b-offline-grpo-1gpu.result.json"]  # paths with logs, traces or profiles
+agents: [{name: "Claude Code"}]  # coding agents used: - {name: "Claude Code", model: "..."}
+notes: "Measured on HF Jobs (one H200) with compare.py run --repeats 3, base and head in the same job. The result file's head_commit is that job's commit: the base plus this branch's code diff applied with git apply. The head's first step is slower (median 54 s vs 40 s at batch 1 and 70 s vs 41 s at batch 8, from launch to the end of step 1) because it captures one CUDA graph per bucket width; the 100 measured steps are not affected. Peak allocated memory is unchanged within 0.4 GiB. Varlen packing of RL micro-batches is a known technique that other public opt-hf entries also use; the collator-built layout, the slot-row reduction and the bucketed CUDA-graph replay are this change's own."  # free form: anything else the judges should know
+limitations: "Graph replay runs only on one process with kl_beta 0 and no live reference model; multi-GPU, context-parallel or pipeline-parallel runs and runs with a KL term use packed rows without graphs, or the padded path. Packed rows need a FlashAttention-family implementation (FA3 on Hopper, FA4 on Blackwell) and a model the packed-row rules accept; others keep the padded path. Micro-batches wider than 8,192 tokens run eagerly. Capture adds about 15 to 30 s to the first step and keeps the graph pool's memory for the run."  # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
-extra: {}           # for example {model: "openai/gpt-oss-20b", reference_row: "gpt-oss-20b-sft-ep8"}
+extra: {model: "Qwen/Qwen3-4B-Instruct-2507", reference_row: "qwen3-4b-offline-grpo-1gpu"}  # for example {model: "openai/gpt-oss-20b", reference_row: "gpt-oss-20b-sft-ep8"}
