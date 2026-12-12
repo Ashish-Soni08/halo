@@ -57,7 +57,7 @@ run:
   command: "python scripts/benchmarks/reference/compare.py measure inkling2-small-tokenization-cpu16"
   config: "scripts/benchmarks/reference/configs/preparation-fineweb-edu.yaml"
   gpus: 1           # GPUs it needs, 1 to 8, on one node
-  hardware: "H100"
+  hardware: ""
   minutes: 9
 
 # ------------------------------------------------------------------------------------------------------------
@@ -163,7 +163,7 @@ writeup: "https://huggingface.co/spaces/ashish-soni08/halo-batched-text-bake"
                     # a "Platforms used" section.
 artifacts: ["competition/artifacts/inkling2-small-tokenization-cpu16.result.json"]
 agents: [{name: "Claude Code"}]
-notes: "The measure command takes about 9 minutes (warm-up plus 3 interleaved launches per side); one launch is under a minute. The result file measured 6060564, the commit this branch adds only its manifest to. The same code change is entered on opt-gpt-oss, opt-meta and opt-mistral; this entry measures it on this track's own reference row. The row uses Inkling-2-Small, whose tokenizer Inkling-2-Mini shares (rows.yaml says the row covers Mini)."
+notes: "The measure command takes about 9 minutes (warm-up plus 3 interleaved launches per side); one launch is under a minute. The result file measured 6060564, the commit this branch adds only its manifest to. The same code change, measured on each track's own reference row: gpt-oss-20b 1.38x, Muse Spark Open 1.45x, Mistral Small 4 1.37x (data-processing row), Gemma 4 26B-A4B 1.25x, Nemotron 3.5 Lightning 1.44x, Inkling 2 Small 1.40x, Qwen3-4B 1.44x (all tokenization rows unless noted, 16 pinned CPUs). run.hardware is empty because the row uses no GPU. The row uses Inkling-2-Small, whose tokenizer Inkling-2-Mini shares (rows.yaml says the row covers Mini)."
 limitations: "Raw-text mode only (mode: text); chat and messages datasets keep the per-row path. The gain is in the map; the tokenizer and sample loads inside the clock are unchanged."
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
