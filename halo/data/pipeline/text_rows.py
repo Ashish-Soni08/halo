@@ -172,6 +172,12 @@ def build_text_batch_processor(
     def process_batch(batch: dict[str, list]) -> dict[str, list]:
         texts = [text for text in batch.get(text_field, ()) if isinstance(text, str) and text]
         encoded = tokenizer(texts, add_special_tokens=False, truncation=False)["input_ids"] if texts else []
+        if len(encoded) != len(texts):
+            raise ValueError(
+                f"The tokenizer returned {len(encoded)} encodings for {len(texts)} documents: a backend whose "
+                f"__call__ does not encode a list of strings element-wise would drop documents here. Use "
+                f"tokenizer_backend='hf', or fix the backend's batch call."
+            )
         rows = (ids[:cap] + tail if cap is not None else ids + tail for ids in encoded)
         # A document that encodes to nothing (whitespace, with no EOS appended) trains nothing either.
         input_ids = [ids for ids in rows if ids]
