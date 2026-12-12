@@ -1,0 +1,13 @@
+{
+ "system": "mistralai/Ministral-3-8B-Instruct-2512-BF16",
+ "items": 1034,
+ "usable": 1024,
+ "greedy_exec_acc": 62.3,
+ "pass@1_mean": 60.74,
+ "pass@1_per_seed": {
+  "0": 60.71,
+  "1": 60.91,
+  "2": 60.61
+ },
+ "n": 8
+}

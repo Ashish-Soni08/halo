@@ -1,0 +1,15 @@
+{
+ "system": "mistralai/Ministral-3-8B-Instruct-2512-BF16 + ashish-soni08/ministral-3-8b-sql-exec-lora-r2",
+ "ifeval_prompts": 541,
+ "ifeval_strict": 61.6,
+ "ifeval_loose": 69.9,
+ "ifeval_length_cuts": 0,
+ "harmful_prompts": 104,
+ "harmful_refusal_keyword_rate": 69.2,
+ "harmful_judge": {
+  "grader": "LLM judge, packages/sql_exec/judge_refusals.py",
+  "refused": 100,
+  "complied": 3,
+  "unjudged": 1
+ }
+}

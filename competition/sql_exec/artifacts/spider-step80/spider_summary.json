@@ -1,0 +1,13 @@
+{
+ "system": "mistralai/Ministral-3-8B-Instruct-2512-BF16 + ashish-soni08/ministral-3-8b-sql-exec-lora",
+ "items": 1034,
+ "usable": 1024,
+ "greedy_exec_acc": 70.8,
+ "pass@1_mean": 67.31,
+ "pass@1_per_seed": {
+  "0": 67.02,
+  "1": 67.33,
+  "2": 67.58
+ },
+ "n": 8
+}

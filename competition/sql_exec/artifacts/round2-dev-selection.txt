@@ -1,0 +1,9 @@
+c80 [26.4, 31.7, 15.1]
+dev_r2a_checkpoint-20_graded.jsonl pass@1 28.0 greedy 34.7 cuts 18.1% diff 1.6 [0.0, 3.2] 
+dev_r2a_checkpoint-40_graded.jsonl pass@1 28.7 greedy 32.2 cuts 19.4% diff 2.3 [0.2, 4.4] 
+dev_r2a_checkpoint-60_graded.jsonl pass@1 30.3 greedy 34.7 cuts 14.4% diff 4.0 [1.7, 6.1] ELIGIBLE
+dev_r2a_checkpoint-80_graded.jsonl pass@1 28.9 greedy 35.1 cuts 16.0% diff 2.5 [0.4, 4.7] 
+dev_r2b_checkpoint-20_graded.jsonl pass@1 30.6 greedy 32.7 cuts 17.6% diff 4.2 [2.1, 6.2] 
+dev_r2b_checkpoint-40_graded.jsonl pass@1 28.7 greedy 36.6 cuts 18.7% diff 2.4 [-0.1, 4.8] 
+dev_r2b_checkpoint-60_graded.jsonl pass@1 30.1 greedy 35.6 cuts 12.9% diff 3.7 [1.2, 6.2] ELIGIBLE
+dev_r2b_checkpoint-80_graded.jsonl pass@1 29.7 greedy 34.7 cuts 13.4% diff 3.3 [0.8, 5.9] ELIGIBLE

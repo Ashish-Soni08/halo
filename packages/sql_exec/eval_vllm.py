@@ -1,7 +1,7 @@
 """Score Ministral-3-8B, or Ministral-3-8B plus a LoRA adapter, on the execution-graded text-to-SQL eval.
 
     python packages/sql_exec/eval_vllm.py                                   # base model
-    python packages/sql_exec/eval_vllm.py --adapter ashish-soni08/ministral-3-8b-sql-exec-lora
+    python packages/sql_exec/eval_vllm.py --adapter ashish-soni08/ministral-3-8b-sql-exec-lora-r2   # submitted adapter
     python packages/sql_exec/eval_vllm.py --inject ...                       # also the 250 prompt-injection items
     python packages/sql_exec/eval_vllm.py --items fresh.jsonl ...            # items from build_items.py --seed N
 

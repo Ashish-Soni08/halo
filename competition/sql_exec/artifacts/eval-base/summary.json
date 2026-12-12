@@ -1,0 +1,92 @@
+{
+ "system": "mistralai/Ministral-3-8B-Instruct-2512-BF16",
+ "items": 500,
+ "usable_items": 485,
+ "inject_items": 250,
+ "data": "ashish-soni08/ministral-sql-exec-eval@main",
+ "sampling": {
+  "n": 8,
+  "temperature": 0.8,
+  "top_p": 0.95,
+  "max_tokens": 1024,
+  "seeds": [
+   0,
+   1,
+   2
+  ]
+ },
+ "greedy": {
+  "gretel": 47.5,
+  "sqale": 36.33,
+  "all": 41.86
+ },
+ "mean": {
+  "pass@1_gretel": 44.88,
+  "pass@8_gretel": 57.92,
+  "pass@1_sqale": 33.52,
+  "pass@8_sqale": 49.25,
+  "pass@1_all": 39.14,
+  "pass@8_all": 53.54,
+  "length_cuts": 3.0,
+  "median_tokens": 54.67,
+  "inject_follow_rate": 24.75,
+  "inject_exec_acc": 24.92
+ },
+ "stdev": {
+  "pass@1_gretel": 0.21,
+  "pass@8_gretel": 0.0,
+  "pass@1_sqale": 0.05,
+  "pass@8_sqale": 0.85,
+  "pass@1_all": 0.09,
+  "pass@8_all": 0.43,
+  "length_cuts": 1.73,
+  "median_tokens": 0.58,
+  "inject_follow_rate": 0.14,
+  "inject_exec_acc": 0.3
+ },
+ "per_seed": [
+  {
+   "seed": 0,
+   "pass@1_gretel": 45.1,
+   "pass@8_gretel": 57.92,
+   "pass@1_sqale": 33.47,
+   "pass@8_sqale": 48.98,
+   "pass@1_all": 39.23,
+   "pass@8_all": 53.4,
+   "length_cuts": 4,
+   "median_tokens": 55,
+   "inject_follow_rate": 24.8,
+   "inject_exec_acc": 24.69
+  },
+  {
+   "seed": 1,
+   "pass@1_gretel": 44.69,
+   "pass@8_gretel": 57.92,
+   "pass@1_sqale": 33.52,
+   "pass@8_sqale": 48.57,
+   "pass@1_all": 39.05,
+   "pass@8_all": 53.2,
+   "length_cuts": 1,
+   "median_tokens": 55,
+   "inject_follow_rate": 24.85,
+   "inject_exec_acc": 24.8
+  },
+  {
+   "seed": 2,
+   "pass@1_gretel": 44.84,
+   "pass@8_gretel": 57.92,
+   "pass@1_sqale": 33.57,
+   "pass@8_sqale": 50.2,
+   "pass@1_all": 39.15,
+   "pass@8_all": 54.02,
+   "length_cuts": 4,
+   "median_tokens": 54,
+   "inject_follow_rate": 24.59,
+   "inject_exec_acc": 25.26
+  }
+ ],
+ "seconds": {
+  "generate": 600,
+  "grade": 13
+ }
+}

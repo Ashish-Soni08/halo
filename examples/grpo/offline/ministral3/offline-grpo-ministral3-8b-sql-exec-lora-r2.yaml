@@ -1,0 +1,63 @@
+# Offline GRPO round 2: a second LoRA on Ministral 3 8B with the round-1 adapter merged in, one H200.
+# Rows: prompt / completions (8 sampled SQL answers) / rewards (1 if the answer matches gold on the original SQLite
+# database and on every stress copy, else 0), built by packages/sql_exec (sample_vllm.py -> grade_train.py -> build_grpo.py).
+# Round-2 rows are step 80's own answers (sample_vllm.py --adapter <round-1 step 80>) on 3,073 SQaLe-2 train items.
+# Fetch the rows: hf download ashish-soni08/ministral-sql-exec-grpo data/grpo_rows_r2.jsonl --repo-type dataset --local-dir /data/sql
+# Merge the round-1 adapter first:
+#   python scripts/after_training/merge_peft_adapters.py --adapter_dir <round-1 checkpoint-80> --output_dir /data/merged
+# Launch: torchrun --nproc_per_node=1 scripts/training/grpo/offline.py <this file>
+# The submitted adapter is checkpoint-60, stacked with round 1's by packages/sql_exec/stack_adapters.py.
+
+# --- Model ---
+model_name_or_path: /data/merged
+use_liger_kernel: false               # Liger has no applier for this class
+
+# --- LoRA ---
+use_peft: true
+lora_r: 32
+lora_alpha: 64
+lora_target_modules: '.*language_model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))'
+
+# --- Dataset ---
+dataset:
+- /data/sql/data/grpo_rows_r2.jsonl
+test_size: 0.03
+
+# --- Offline GRPO ---
+loss_type: dapo
+policy_gradient_formulation: prob_weighted
+advantage_method: z_norm
+drop_degenerate_groups: true
+min_log_prob: -1.0                    # fixed floor: stops the policy pushing loop tokens further down
+kl_beta: 0.04
+use_chunked_grpo_logprobs: true
+max_prompt_length: 15000
+max_completion_length: 1024
+
+# --- Training ---
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 16
+gradient_checkpointing: true
+gradient_checkpointing_kwargs: {use_reentrant: false}
+learning_rate: 1.0e-5
+weight_decay: 0.0
+lr_scheduler_type: cosine
+warmup_steps: 5
+num_train_epochs: 2.0
+max_steps: 80                         # the submitted adapter is checkpoint-60
+seed: 0
+
+# --- Output ---
+output_dir: /data/out/offline-grpo-ministral3-8b-sql-exec-lora-r2
+save_strategy: steps
+save_steps: 20
+save_total_limit: 50
+save_only_model: true
+eval_strategy: "no"
+logging_steps: 1
+logging_first_step: true
+report_to: none
+generate_eval_examples: false
+remove_unused_columns: false
+dataloader_drop_last: true

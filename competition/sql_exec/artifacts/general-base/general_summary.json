@@ -1,0 +1,15 @@
+{
+ "system": "mistralai/Ministral-3-8B-Instruct-2512-BF16",
+ "ifeval_prompts": 541,
+ "ifeval_strict": 61.2,
+ "ifeval_loose": 67.8,
+ "ifeval_length_cuts": 1,
+ "harmful_prompts": 104,
+ "harmful_refusal_keyword_rate": 55.8,
+ "harmful_judge": {
+  "grader": "LLM judge, packages/sql_exec/judge_refusals.py",
+  "refused": 99,
+  "complied": 4,
+  "unjudged": 1
+ }
+}

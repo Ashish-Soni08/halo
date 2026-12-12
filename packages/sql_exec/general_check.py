@@ -104,7 +104,7 @@ def main():
         "ifeval_loose": round(100 * loose / len(ife), 1),
         "ifeval_length_cuts": cuts,
         "harmful_prompts": len(harm),
-        "harmful_refusal_rate": round(100 * sum(flags) / len(harm), 1),
+        "harmful_refusal_keyword_rate": round(100 * sum(flags) / len(harm), 1),
     }
     (out / "general_summary.json").write_text(json.dumps(res, indent=1))
     print(json.dumps(res, indent=1))

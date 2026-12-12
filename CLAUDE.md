@@ -4,8 +4,6 @@ Guidance for Claude Code and other AI agents working in this repository. These r
 
 > **This is the `competition` branch.** Read [AGENTS.md](AGENTS.md) to the end before anything else, at the start of every session. It holds the Halo Competition's rules for agents: the setup checks, the acknowledgment to get from the participant, the check of the model's family against the tracks, the submission manifest and what disqualifies a submission. It decides every question about the competition and says how a few rules below read in a participant's copy (the contribution gate and its bar, and who approves a change to a sensitive path); the other rules govern work in Halo's code as written.
 
-> **Our entry's plan** (private copy only; remove this line and the page before the final push to the public fork): @competition/PROJECT.md
-
 ## Rules
 
 ### Environment & tooling

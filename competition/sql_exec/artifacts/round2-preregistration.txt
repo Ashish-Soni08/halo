@@ -1,0 +1,27 @@
+# Round 2 pre-registration (written 2026-12-12 before any round-2 sampling or training)
+
+Start: round-1 step 80 adapter (sql_r1b/checkpoint-80), merged into Ministral-3-8B-Instruct-2512-BF16.
+Data: on-policy samples from step 80 (greedy + 8 at T0.8, top_p 0.95, 1024 tokens, seed 0) on train_items_r2.jsonl
+(3,073 SQaLe-2 TRAIN items; dev schemas removed). Graded by sqlgrade2 (v2). Rows = prompts with mixed results.
+Training: Halo 1.3.0 offline GRPO LoRA r32/a64, same targets as round 1; min_log_prob fixed -1.0 (no schedule),
+cosine, warmup 5, max_steps 80, GA 16, checkpoints at 20/40/60/80, seed 0. Two runs on the same rows:
+  r2a (council setting): lr 1e-5, kl_beta 0.04
+  r2b (our ScriptDiff/Gemma best setting, where kl 0.01 and lr 1e-5 + kl 0.05 both did worse): lr 2e-5, kl_beta 0
+Amendment 1 (2026-12-12, before any round-2 training or grading): added r2b; the selection below runs over the
+8 checkpoints of both runs together.
+Dev split: dev_items.jsonl, 202 SQaLe-2 TRAIN items from 44 schemas held out of round-2 data (cut by schema, seed 0).
+Note: round 1 trained on some of these schemas, which favours step 80 on dev (conservative for round 2).
+
+Selection rule (fixed now):
+1. Score each round-2 checkpoint and step 80 on dev: 8 samples, T0.8, top_p 0.95, seed 0 (pass@1) + greedy.
+2. Drop any checkpoint whose length-cut rate on dev samples is above 1%.
+3. Among the rest, take the highest dev pass@1. It replaces step 80 only if the paired bootstrap 95% CI
+   (10,000 draws over dev items) of its pass@1 minus step 80's has a lower bound above 0.
+4. Otherwise step 80 stays the submission. Deadline for this decision: Sun 2026-12-13 20:00 UTC.
+The main eval (485 items, 3 seeds) and Spider dev are run once, on the chosen model only, after the choice.
+
+Amendment 2 (2026-12-12 ~19:15 UTC, after step 80's dev SAMPLES came back, before any grading, any round-2 data,
+or any round-2 training): step 80 itself cuts 244 of 1,616 dev samples (15.1%) at 1,024 tokens, so the absolute 1%
+cap in step 2 would drop every plausible round-2 checkpoint and decide the outcome by construction. Step 2 becomes:
+drop any checkpoint whose dev cut rate is higher than step 80's own dev cut rate. Cut answers score 0 in step 3
+either way. We report every checkpoint's cut rate.
