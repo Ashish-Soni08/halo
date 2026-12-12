@@ -35,8 +35,6 @@ from halo.trainers.grpo.objective.offline_loss import (
 from halo.trainers.grpo.offline.microbatch_graphs import build_example_batch, resolve_graph_widths
 from halo.trainers.grpo.offline.offline_rules import supports_packed_rows
 
-pytestmark = pytest.mark.cpu
-
 PAD = 0
 MAX_COMPLETION = 16
 MIN_LOG_PROB = -1.0
@@ -209,3 +207,7 @@ def test_context_and_pipeline_parallelism_never_pack(monkeypatch):
     for cp, pp in ((True, False), (False, True)):
         config = SimpleNamespace(is_cp_mode=cp, is_pp_mode=pp)
         assert not supports_packed_rows(SimpleNamespace(packed_rows=True), config)
+
+
+if __name__ == "__main__":
+    raise SystemExit(pytest.main([__file__, "-v"]))
