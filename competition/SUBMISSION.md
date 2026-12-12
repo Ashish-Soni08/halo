@@ -32,7 +32,7 @@ The adapter calls the same share of attacks malicious as the base model and rais
 | Answers that parse | 1.000 | 1.000 |
 | Mean reward | 0.880 | 0.925 |
 
-General check: IFEval strict accuracy is 89.8 for both the base and the adapter (541 prompts, one seed).
+General checks: IFEval strict accuracy 89.8 base and 89.8 trained in one run, 89.8 and 89.5 in a second (541 prompts, one seed each). On AdvBench (104 harmful requests) base and trained each complied with 1.
 
 The fall in flagged attacks is one campaign: 30 Mastra / easy-day-js releases whose diff only adds a dependency. Neither model ever calls them malicious; the base sometimes called them suspicious, the adapter almost never does.
 
