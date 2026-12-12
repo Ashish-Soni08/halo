@@ -57,11 +57,11 @@ def reject_unpackable_options(
         )
 
 
-def reject_unpackable_model(model, attn_impl: str | None) -> None:
+def reject_unpackable_model(model, attn_impl: str | None, knob: str = PACKED_KNOB) -> None:
     """Refuse a model or backend whose packed row would cross documents silently, change the objective, or lose
-    attention sinks. No opt-in: an RL step that mixes documents corrupts the policy gradient without a trace."""
+    attention sinks. No opt-in: an RL step that mixes documents corrupts the policy gradient without a trace. ``knob``
+    is the option the messages name."""
     config = model.config
-    knob = PACKED_KNOB
     if attention_reads_row_positions(config):
         raise ValueError(
             f"{knob} is refused for model_type={getattr(config, 'model_type', None)!r}: its attention reads a token's "

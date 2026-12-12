@@ -6,11 +6,13 @@ from datasets import Dataset
 
 from halo.data.collators.offline_grpo import REF_PER_TOKEN_LOGPS_COLUMN
 from halo.model_loading.tokenizer_setup import resolve_tokenizer
+from halo.models.attention.selection import effective_attn_implementation
 from halo.models.introspection.context_window import is_bounded_length
 from halo.models.moe.family_specs import attention_reads_row_positions
 from halo.runtime.consensus import reject_across_ranks
 from halo.trainers.construction.training_args_overrides import uses_evaluation
 from halo.trainers.grpo.offline.reference import ReferenceMode
+from halo.trainers.grpo.rounds.packed_rules import reject_unpackable_model
 from halo.trainers.parallelism.pipeline_rules import reject_pp_compute_metrics, reject_pp_peft
 
 
@@ -74,6 +76,27 @@ def forwards_rows_alone(args, parallelism_config, config) -> bool:
             f"pipeline_parallel_size to take the per-row scorer."
         )
     return False
+
+
+def supports_packed_rows(args, parallelism_config) -> bool:
+    """Whether config alone admits packed training micro-batches (``packed_rows``); the model and its attention backend
+    decide the rest at construction (:func:`find_packed_rows_refusal`)."""
+    if args.packed_rows is False:
+        return False
+    return parallelism_config is None or not (parallelism_config.is_cp_mode or parallelism_config.is_pp_mode)
+
+
+def find_packed_rows_refusal(args, parallelism_config, model, *, live_reference: bool) -> str | None:
+    """Why this run's training micro-batches cannot be packed, or ``None`` when they can."""
+    if not supports_packed_rows(args, parallelism_config):
+        return "context and pipeline parallelism forward padded rows"
+    if live_reference:
+        return "the live KL reference model scores padded rows"
+    try:
+        reject_unpackable_model(model, effective_attn_implementation(model.config), knob="packed_rows")
+    except ValueError as exc:
+        return str(exc)
+    return None
 
 
 def resolve_pp_max_length(args, parallelism_config) -> int | None:

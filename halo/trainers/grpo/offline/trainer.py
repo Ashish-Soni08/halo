@@ -38,9 +38,20 @@ from trl.trainer.utils import disable_dropout_in_model, selective_log_softmax
 from halo.callbacks.variable_scheduler import VariableSchedulerCallback
 from halo.configs.grpo_offline import OfflineGRPOConfig
 from halo.data.collators.offline_grpo import (
+    PACKED_CU_SEQ_LENS_KEY,
+    PACKED_MAX_LENGTH_KEY,
+    PACKED_POSITIONS_KEY,
+    PACKED_ROW_TOKENS_KEY,
+    PACKED_SLOT_COLUMNS_KEY,
+    PACKED_SLOT_INDEX_KEY,
+    PACKED_SLOT_LIVE_KEY,
+    PACKED_SLOT_ROWS_KEY,
+    PACKED_SLOT_TARGETS_KEY,
+    PACKED_TOKENS_KEY,
     REF_PER_TOKEN_LOGPS_COLUMN,
     OfflineGRPOCPDataCollatorWithPadding,
     OfflineGRPODataCollatorWithPadding,
+    OfflineGRPOPackedDataCollator,
 )
 from halo.distributed.context_parallel.sequence_chunks import cp_chunk_bounds, cp_sum_rows
 from halo.distributed.parallelism_config import ParallelismConfig
@@ -48,7 +59,9 @@ from halo.kernels.logprobs import LABEL_IGNORE_INDEX, loss_token_counts_per_row
 from halo.model_loading.parallel.frozen_models import place_and_freeze
 from halo.model_loading.parallel.peft_setup import peft_bf16_autocast, prepare_policy_model
 from halo.model_loading.parallel.whole_model import resolve_trainer_model
+from halo.models.attention.selection import effective_attn_implementation
 from halo.models.introspection.context_window import is_bounded_length
+from halo.models.segment_markers import document_ids, segment_markers_for
 from halo.runtime.collectives import all_gather_cat
 from halo.runtime.ranks import is_global_main_process
 from halo.trainers.construction.training_args_overrides import keep_all_dataset_columns
@@ -66,7 +79,18 @@ from halo.trainers.grpo.objective.offline_loss import (
 )
 from halo.trainers.grpo.offline.group_rows import tokenize_offline_splits
 from halo.trainers.grpo.offline.group_sampler import GroupedLoaderMixin
+from halo.trainers.grpo.offline.microbatch_graphs import (
+    LOSS_SCALE_KEY,
+    MIN_LOG_PROB_KEY,
+    NORMALIZER_KEY,
+    MicrobatchGraphMixin,
+    MicrobatchGraphs,
+    build_example_batch,
+    packed_document_lengths,
+    resolve_graph_widths,
+)
 from halo.trainers.grpo.offline.offline_rules import (
+    find_packed_rows_refusal,
     forwards_rows_alone,
     reject_encoder_decoder,
     reject_offline_cp_options,
@@ -77,6 +101,7 @@ from halo.trainers.grpo.offline.offline_rules import (
 )
 from halo.trainers.grpo.offline.pipeline_loss import OfflineGRPOPipelineMixin
 from halo.trainers.grpo.offline.reference import OfflineGRPOReferenceMixin
+from halo.trainers.grpo.packed_forward import PackedRows
 from halo.trainers.metrics.world_metrics import WorldMetrics
 
 logger = logging.getLogger(__name__)
@@ -88,6 +113,7 @@ class OfflineGRPOTrainer(
     GroupedLoaderMixin,
     OfflineGRPOReferenceMixin,
     DistributedTrainerMixin,
+    MicrobatchGraphMixin,
     Trainer,
 ):
     """Full fine-tuning freezes run-start per-token reference scores in each checkpoint; PEFT scores its base with
@@ -288,6 +314,8 @@ class OfflineGRPOTrainer(
                 self.ref_model = self.accelerator.prepare_model(self.ref_model, evaluation_mode=True)
         self._cache_group_ids(train_dataset, eval_dataset)
         self._configure_distributed_modes()
+        self._configure_packed_rows()
+        self._configure_microbatch_graphs(train_dataset)
         self._reject_unreproducible_chunked_head()
         self._verify_full_logits_fit(self._loss_logits_width())
         if self._precompute_reference:
@@ -297,6 +325,104 @@ class OfflineGRPOTrainer(
             if self.ref_model is not None:
                 self.ref_model.to("cpu")
                 self.ref_model = None
+
+    def _configure_packed_rows(self) -> None:
+        """Turn on packed training micro-batches where ``packed_rows`` asks or admits them: the collator lays each batch
+        out as one varlen row as well, and a train-mode loss forward runs it in one backbone call scored through the
+        chunked head (:meth:`_packed_rows_loss`)."""
+        requested = self.args.packed_rows
+        if requested is False:
+            return
+        refusal = find_packed_rows_refusal(
+            self.args,
+            self.parallelism_config,
+            self.accelerator.unwrap_model(self.model),
+            live_reference=self.ref_model is not None and not self._precompute_reference,
+        )
+        if refusal is not None:
+            if requested:
+                raise ValueError(f"packed_rows: true cannot hold on this run: {refusal}")
+            return
+        self._use_chunked_grpo_logprobs = True
+        self.data_collator = OfflineGRPOPackedDataCollator(pad_token_id=self.padding_value)
+        if is_global_main_process():
+            logger.info("Packed rows: each training micro-batch forwards as one flattened varlen row.")
+
+    def _configure_microbatch_graphs(self, train_dataset) -> None:
+        """Arm graph replay of small packed micro-batches where ``graphed_microbatches`` asks or admits it; the graphs
+        are captured at the first training step, once the loop has built the optimizer."""
+        self._microbatch_graphs = None
+        self._graph_widths: list[int] = []
+        requested = self.args.graphed_microbatches
+        if requested is False:
+            return
+        refusal = self._microbatch_graphs_refusal(train_dataset)
+        if refusal is not None:
+            if requested:
+                raise ValueError(f"graphed_microbatches: true cannot hold on this run: {refusal}")
+            return
+        self._graph_widths = resolve_graph_widths(
+            packed_document_lengths(train_dataset), self.args.per_device_train_batch_size
+        )
+        self.data_collator.bucketed = True
+
+    def _microbatch_graphs_refusal(self, train_dataset) -> str | None:
+        if not isinstance(self.data_collator, OfflineGRPOPackedDataCollator):
+            return "it replays packed rows, and this run's rows are not packed (packed_rows)"
+        if self.accelerator.num_processes != 1 or not torch.cuda.is_available():
+            return "it replays one process's step on its GPU"
+        if self.beta != 0.0:
+            return "the KL reference window has no fixed shape (kl_beta must be 0)"
+        if not self.args.disable_dropout:
+            return "a replay would reuse its capture's dropout masks (disable_dropout must be true)"
+        if train_dataset is None or not isinstance(train_dataset, datasets.Dataset):
+            return "its widths come from a map-style training split's row lengths"
+        return None
+
+    def _capture_microbatch_graphs(self) -> None:
+        """One graph per armed width, over a synthetic batch of the run's row count."""
+        params = [param for param in self.model.parameters() if param.requires_grad]
+        graphs = MicrobatchGraphs(params, self._graphed_microbatch_loss)
+        rows, device = self.args.per_device_train_batch_size, self.accelerator.device
+        floor = self._live_min_log_prob
+        for width in self._graph_widths:
+            example = build_example_batch(width, rows, self.padding_value, device)
+            example[NORMALIZER_KEY] = torch.ones((), device=device)
+            example[LOSS_SCALE_KEY] = torch.ones((), device=device)
+            if floor is not None:
+                example[MIN_LOG_PROB_KEY] = torch.full((), float(floor), device=device)
+            graphs.capture(width, example)
+        graphs.finish_capture()
+        self._microbatch_graphs = graphs
+
+    def _graphed_microbatch_loss(self, static: dict, width: int):
+        with peft_bf16_autocast(self._peft_has_been_casted_to_bf16, self.accelerator.device):
+            loss, sample_values = self._packed_rows_loss(
+                self.model, static, static[NORMALIZER_KEY], static.get(MIN_LOG_PROB_KEY), max_length=width
+            )
+        return loss * static[LOSS_SCALE_KEY], sample_values
+
+    def _replayed_training_step(self, model, inputs, num_items_in_batch) -> torch.Tensor | None:
+        """The micro-batch's step from its width's graph, or ``None`` when no graph holds it. The replay stands in
+        for the inherited step's forward and backward, the loss divided by the window's micro-batches as it divides."""
+        if not self._graph_widths or PACKED_TOKENS_KEY not in inputs:
+            return None
+        width = inputs[PACKED_TOKENS_KEY].shape[1]
+        if width not in self._graph_widths:
+            return None
+        if not model.training:
+            model.train()
+        if self._microbatch_graphs is None:
+            self._capture_microbatch_graphs()
+        inputs = self._prepare_inputs(inputs)
+        inputs[NORMALIZER_KEY] = num_items_in_batch
+        inputs[LOSS_SCALE_KEY] = 1.0 / self.current_gradient_accumulation_steps
+        floor = self._live_min_log_prob
+        if floor is not None:
+            inputs[MIN_LOG_PROB_KEY] = float(floor)
+        loss, sample_values = self._microbatch_graphs.replay(width, inputs)
+        self._record_packed_sign_metrics(sample_values, inputs)
+        return loss.clone()
 
     def _loss_logits_width(self) -> LogitsWidth | None:
         """One logit past the completion is kept for the next-token shift. ``None`` under PP, where the last stage's
@@ -347,6 +473,10 @@ class OfflineGRPOTrainer(
         """``normalizer`` is the train loop's share of the step's denominator; evaluation batches normalize alone."""
         if self.parallelism_config.is_cp_mode:
             return self._compute_cp_loss_inner(model, inputs, normalizer)
+        if PACKED_TOKENS_KEY in inputs and self.model.training:
+            loss, sample_values = self._packed_rows_loss(model, inputs, normalizer, self._live_min_log_prob)
+            self._record_packed_sign_metrics(sample_values, inputs)
+            return loss
         input_ids, attention_mask, logits_to_keep = self._joined_rows(inputs)
         completion_mask = inputs["completion_attention_mask"]
         advantages = inputs["advantage"]  # [B], pre-computed at tokenization (no gather needed)
@@ -376,6 +506,72 @@ class OfflineGRPOTrainer(
 
         self._record_sign_metrics(sample_values, advantages, completion_mask)
         return loss
+
+    def _packed_rows_loss(self, model, inputs, normalizer, min_log_prob, max_length: int | None = None):
+        """``(loss, sample_values)`` of a packed batch, each scored slot a one-token row of the padded objective: its
+        row's advantage, group size and supervised-token count gathered to it, so every loss type sums as it does
+        over the padded window. ``max_length`` replaces the batch's longest document as the varlen bound."""
+        unwrapped = self.accelerator.unwrap_model(model)
+        logps = self._chunked_forward_redirection(
+            model, unwrapped, self._packed_slot_logps, unwrapped, inputs, max_length
+        ).unsqueeze(1)
+        rows = inputs[PACKED_SLOT_ROWS_KEY]
+        advantages = inputs["advantage"].index_select(0, rows)
+        ref_logps = None
+        if self.beta != 0.0:
+            reference = inputs.get(REF_PER_TOKEN_LOGPS_COLUMN)
+            if reference is None:
+                raise RuntimeError("Offline GRPO needs the checkpointed run-start reference on every row")
+            ref_logps = reference[rows, inputs[PACKED_SLOT_COLUMNS_KEY]].unsqueeze(1)
+        per_token_loss, sample_values = self._token_objective(logps, advantages, ref_logps, min_log_prob)
+        loss = offline_loss(
+            per_token_loss,
+            inputs[PACKED_SLOT_LIVE_KEY].unsqueeze(1).to(per_token_loss.dtype),
+            inputs["group_size"].index_select(0, rows),
+            loss_type=self.loss_type,
+            max_completion_length=self.max_completion_length,
+            row_token_counts=inputs[PACKED_ROW_TOKENS_KEY].index_select(0, rows),
+            normalizer=normalizer,
+        )
+        return loss, sample_values
+
+    def _packed_slot_logps(self, unwrapped_model, inputs, max_length: int | None) -> torch.Tensor:
+        """``[slots]`` log-probs of each slot's target from the hidden state at its index. Flash attention takes the
+        collator's varlen set, so no layer reads the row's documents off the device."""
+        positions = inputs[PACKED_POSITIONS_KEY]
+        markers = segment_markers_for(unwrapped_model.config)
+        kwargs = {}
+        if markers.seq_idx:
+            kwargs["seq_idx"] = document_ids(positions).to(torch.int32)
+        if markers.cu_seq_lens or str(effective_attn_implementation(unwrapped_model.config)).startswith("flash"):
+            length = inputs[PACKED_MAX_LENGTH_KEY] if max_length is None else max_length
+            cu_seq_lens = inputs[PACKED_CU_SEQ_LENS_KEY]
+            kwargs |= {
+                "cu_seq_lens_q": cu_seq_lens,
+                "cu_seq_lens_k": cu_seq_lens,
+                "max_length_q": length,
+                "max_length_k": length,
+            }
+        rows = PackedRows(inputs[PACKED_TOKENS_KEY], positions, kwargs, inputs[PACKED_SLOT_INDEX_KEY])
+        hidden = self._packed_hidden_state(unwrapped_model, rows)
+        head = self._head_projector(unwrapped_model)
+        logps, _ = head.logprobs(head.head_inputs(hidden), inputs[PACKED_SLOT_TARGETS_KEY], self.temperature, False)
+        return logps
+
+    def _record_packed_sign_metrics(self, sample_values: dict[str, torch.Tensor], inputs) -> None:
+        """:meth:`_record_sign_metrics` over the batch's rows: each row's slot values summed on the device and handed
+        over as its token mean, beside its supervised-token count as the mask."""
+        rows, live = inputs[PACKED_SLOT_ROWS_KEY], inputs[PACKED_SLOT_LIVE_KEY].float()
+        advantages = inputs["advantage"]
+        counts = torch.zeros_like(advantages, dtype=torch.float32).index_add_(0, rows, live)
+        row_means = {
+            key: (
+                torch.zeros_like(counts).index_add_(0, rows, values.detach()[:, 0].float() * live)
+                / counts.clamp(min=1)
+            ).unsqueeze(1)
+            for key, values in sample_values.items()
+        }
+        self._record_sign_metrics(row_means, advantages, counts.unsqueeze(1))
 
     def _compute_cp_loss_inner(self, model, inputs, normalizer=None):
         """Reduce only each logical row's token sums. The scorer shifts the target at every shard boundary; reference

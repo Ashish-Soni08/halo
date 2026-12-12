@@ -95,6 +95,25 @@ class OfflineGRPOConfig(
             "max_completion_length, a row weighing w·tokens, length-bias-free)."
         },
     )
+    packed_rows: bool | None = field(
+        default=None,
+        metadata={
+            "help": "Forward each training micro-batch as one flattened varlen row (each row's real tokens back to "
+            "back, positions restarting per row) through a document-isolating flash kernel, scoring log-probs in vocab "
+            "chunks, in place of a padded [B, T] batch. Unset = on where it holds: no CP or PP, a model whose packed "
+            "rows keep their documents apart, and a varlen flash backend; true raises where it does not; false keeps "
+            "padded rows."
+        },
+    )
+    graphed_microbatches: bool | None = field(
+        default=None,
+        metadata={
+            "help": "Replay each packed training micro-batch of up to 8,192 tokens from a CUDA graph of its forward and "
+            "backward, one graph per packed width, captured before the first step. Unset = on where it holds: packed "
+            "rows, one process, kl_beta 0 and dropout disabled; true raises where it does not; false runs every "
+            "micro-batch eagerly."
+        },
+    )
     policy_gradient_formulation: Literal["prob_weighted", "reinforce"] = field(
         default="prob_weighted",
         metadata={
