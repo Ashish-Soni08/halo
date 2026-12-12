@@ -45,7 +45,9 @@ def _features(seed: int, rows: int, *, empty_row: int | None = None) -> list[dic
     features = []
     for row in range(rows):
         prompt = [generator.randrange(1, 100) for _ in range(generator.randrange(1, 6))]
-        completion = [] if row == empty_row else [generator.randrange(1, 100) for _ in range(generator.randrange(1, 9))]
+        completion = (
+            [] if row == empty_row else [generator.randrange(1, 100) for _ in range(generator.randrange(1, 9))]
+        )
         features.append(
             {
                 "prompt_input_ids": prompt,
@@ -75,7 +77,9 @@ def test_layout_scores_each_completion_token_from_the_position_before_it(buckete
     assert layout[PACKED_MAX_LENGTH_KEY] == int(cu_seq_lens.diff().max())
 
     index, targets = layout[PACKED_SLOT_INDEX_KEY], layout[PACKED_SLOT_TARGETS_KEY]
-    rows, columns, live = (layout[key] for key in (PACKED_SLOT_ROWS_KEY, PACKED_SLOT_COLUMNS_KEY, PACKED_SLOT_LIVE_KEY))
+    rows, columns, live = (
+        layout[key] for key in (PACKED_SLOT_ROWS_KEY, PACKED_SLOT_COLUMNS_KEY, PACKED_SLOT_LIVE_KEY)
+    )
     assert index.numel() == targets.numel() == rows.numel() == width
     padded = OfflineGRPODataCollatorWithPadding(pad_token_id=PAD)(features)
     completion_ids, completion_mask = padded["completion_input_ids"], padded["completion_attention_mask"]
