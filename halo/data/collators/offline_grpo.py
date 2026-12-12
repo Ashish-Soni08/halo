@@ -104,8 +104,8 @@ class OfflineGRPODataCollatorWithPadding:
 
 
 def packed_token_bucket(tokens: int) -> int:
-    """The packed row width ``tokens`` rounds up to: a multiple of :data:`PACKED_BUCKET_FLOOR`, coarsening to at most
-    one eighth above it, so a run sees a few dozen widths and a padded row wastes under 13% of its tokens."""
+    """The packed row width ``tokens`` rounds up to: a multiple of :data:`PACKED_BUCKET_FLOOR`, coarsening above 1,024
+    tokens to an eighth of the power of two below, so a run sees a few dozen widths and a long row wastes under 13%."""
     step = max(PACKED_BUCKET_FLOOR, 1 << max((tokens - 1).bit_length() - 4, 0))
     return -(-tokens // step) * step
 
