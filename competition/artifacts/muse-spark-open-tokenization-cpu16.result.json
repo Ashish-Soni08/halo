@@ -27,9 +27,9 @@
  ],
  "warm_up": "run",
  "base_commit": "2edfc96f20515d17341b90bbee25ac3186076df2",
- "head_commit": "d4f67fc819e0076fa840b164e4e3600d57f2de75",
+ "head_commit": "9fa9e3d1bc23556fde99ddbe8b81ee4eeba88205",
  "head": {
-  "commit": "d4f67fc819e0076fa840b164e4e3600d57f2de75",
+  "commit": "9fa9e3d1bc23556fde99ddbe8b81ee4eeba88205",
   "modified": false,
   "changes_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
  },
@@ -368,79 +368,79 @@
    "fit_problems": [],
    "base_fits": true,
    "head_fits": true,
-   "base_rate": 3119450.232023949,
+   "base_rate": 3737805.658689269,
    "base_repeats": [
-    2691747.2422814462,
-    3192123.0243766666,
-    3119450.232023949
+    3729992.8608401516,
+    3737805.658689269,
+    3767907.5986661953
    ],
-   "base_launch_seconds": 52.8,
-   "base_cpu_share": 0.6007632172542718,
+   "base_launch_seconds": 49.9,
+   "base_cpu_share": 0.6790345821325648,
    "base_cgroup_cpu_share": null,
    "base_launches": [
     {
-     "tokens_per_second": 2691747.2422814462,
-     "tokenize_s": 37.505,
-     "cpu_seconds": 323.8,
-     "launch_seconds": 58.2,
+     "tokens_per_second": 3729992.8608401516,
+     "tokenize_s": 27.066,
+     "cpu_seconds": 294.06,
+     "launch_seconds": 50.0,
      "cgroup_cpu_seconds": null,
-     "dir": "/mnt/opt/root-h100-spark/results/muse-spark-open-tokenization-cpu16/sample/base-1"
+     "dir": "/out/meta-tok/run/sample/base-1"
     },
     {
-     "tokens_per_second": 3192123.0243766666,
-     "tokenize_s": 31.626,
-     "cpu_seconds": 316.15,
-     "launch_seconds": 52.2,
+     "tokens_per_second": 3737805.658689269,
+     "tokenize_s": 27.009,
+     "cpu_seconds": 293.56,
+     "launch_seconds": 49.9,
      "cgroup_cpu_seconds": null,
-     "dir": "/mnt/opt/root-h100-spark/results/muse-spark-open-tokenization-cpu16/sample/base-2"
+     "dir": "/out/meta-tok/run/sample/base-2"
     },
     {
-     "tokens_per_second": 3119450.232023949,
-     "tokenize_s": 32.363,
-     "cpu_seconds": 311.08,
-     "launch_seconds": 52.8,
+     "tokens_per_second": 3767907.5986661953,
+     "tokenize_s": 26.793,
+     "cpu_seconds": 290.55,
+     "launch_seconds": 49.4,
      "cgroup_cpu_seconds": null,
-     "dir": "/mnt/opt/root-h100-spark/results/muse-spark-open-tokenization-cpu16/sample/base-3"
+     "dir": "/out/meta-tok/run/sample/base-3"
     }
    ],
-   "head_rate": 4523375.533647473,
+   "head_rate": 5483748.563686826,
    "head_repeats": [
-    4568466.556205536,
-    4173194.2522011395,
-    4523375.533647473
+    5360916.811425797,
+    5483748.563686826,
+    5493205.748324117
    ],
-   "head_launch_seconds": 42.5,
-   "head_cpu_share": 0.5850098575141142,
+   "head_launch_seconds": 41.4,
+   "head_cpu_share": 0.615596143400326,
    "head_cgroup_cpu_share": null,
    "head_launches": [
     {
-     "tokens_per_second": 4568466.556205536,
-     "tokenize_s": 22.098,
-     "cpu_seconds": 221.91,
-     "launch_seconds": 42.5,
+     "tokens_per_second": 5360916.811425797,
+     "tokenize_s": 18.832,
+     "cpu_seconds": 185.15,
+     "launch_seconds": 41.5,
      "cgroup_cpu_seconds": null,
-     "dir": "/mnt/opt/root-h100-spark/results/muse-spark-open-tokenization-cpu16/sample/head-1"
+     "dir": "/out/meta-tok/run/sample/head-1"
     },
     {
-     "tokens_per_second": 4173194.2522011395,
-     "tokenize_s": 24.191,
-     "cpu_seconds": 223.72,
-     "launch_seconds": 44.1,
+     "tokens_per_second": 5483748.563686826,
+     "tokenize_s": 18.41,
+     "cpu_seconds": 181.33,
+     "launch_seconds": 41.4,
      "cgroup_cpu_seconds": null,
-     "dir": "/mnt/opt/root-h100-spark/results/muse-spark-open-tokenization-cpu16/sample/head-2"
+     "dir": "/out/meta-tok/run/sample/head-2"
     },
     {
-     "tokens_per_second": 4523375.533647473,
-     "tokenize_s": 22.318,
-     "cpu_seconds": 208.9,
-     "launch_seconds": 42.1,
+     "tokens_per_second": 5493205.748324117,
+     "tokenize_s": 18.378,
+     "cpu_seconds": 182.55,
+     "launch_seconds": 40.7,
      "cgroup_cpu_seconds": null,
-     "dir": "/mnt/opt/root-h100-spark/results/muse-spark-open-tokenization-cpu16/sample/head-3"
+     "dir": "/out/meta-tok/run/sample/head-3"
     }
    ],
-   "noise_margin": 0.201425174734424,
+   "noise_margin": 0.020287163800452507,
    "within_noise": false,
-   "speedup": 1.450055361425861,
+   "speedup": 1.4671037138966194,
    "checks": {
     "inputs": {
      "pass": true,
@@ -479,25 +479,25 @@
     "cold_launches": {
      "limit": 4.0,
      "base": {
-      "warm_up_s": 30.618,
-      "measured_median_s": 32.363,
-      "ratio": 0.946,
-      "warm_up_launch_s": 51.5
+      "warm_up_s": 27.407,
+      "measured_median_s": 27.009,
+      "ratio": 1.015,
+      "warm_up_launch_s": 50.3
      },
      "head": {
-      "warm_up_s": 30.132,
-      "measured_median_s": 22.318,
-      "ratio": 1.35,
-      "warm_up_launch_s": 51.7
+      "warm_up_s": 19.767,
+      "measured_median_s": 18.41,
+      "ratio": 1.074,
+      "warm_up_launch_s": 42.7
      },
      "problems": [],
      "pass": true
     },
     "whole_launch": {
-     "clock_saved_s": 10.04,
-     "launch_saved_s": 10.3,
-     "needed_s": -2.47,
-     "margin_s": 12.77,
+     "clock_saved_s": 8.6,
+     "launch_saved_s": 8.5,
+     "needed_s": -3.55,
+     "margin_s": 12.05,
      "problems": [],
      "pass": true
     }
@@ -505,14 +505,14 @@
   }
  ],
  "verdict": {
-  "gain": 1.450055361425861,
+  "gain": 1.4671037138966194,
   "points_measured": 1,
   "points_outside_noise": 1,
   "points_fit_on_head_only": [],
   "failed": [],
   "pass": true
  },
- "wall_seconds": 531.8,
- "launch_seconds": 395.1,
+ "wall_seconds": 425.5,
+ "launch_seconds": 365.9,
  "launches": 8
 }
