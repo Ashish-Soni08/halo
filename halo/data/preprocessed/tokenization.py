@@ -167,9 +167,10 @@ def _tokenize_text_rows(
 ) -> Dataset:
     """Raw text in one batched map whose empty documents yield no row, so it needs no filter pass. A packed artifact
     leaves the overflow to the strategy and keeps no ``attention_mask``, which packing drops."""
-    columns = {"input_ids": List(Value("int64"))}
+    # The widths datasets' writer picks for these column names when nothing pins them, as the per-row map stored them.
+    columns = {"input_ids": List(Value("int32"))}
     if not config.pack_sequences:
-        columns["attention_mask"] = List(Value("int64"))
+        columns["attention_mask"] = List(Value("int8"))
     tokenized = coordinated_map(
         dataset,
         build_text_batch_processor(
