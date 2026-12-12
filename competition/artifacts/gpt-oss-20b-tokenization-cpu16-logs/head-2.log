@@ -1,0 +1,179 @@
+2026-12-12 20:02:51,097 INFO Loading tokenizer from /scratch/hf/hub/models--openai--gpt-oss-20b/snapshots/6cee5e81ee83917806bbde320786a8fb61efebee
+[INFO|configuration_utils.py:1035] 2026-12-12 20:02:51,098 >> loading configuration file /scratch/hf/hub/models--openai--gpt-oss-20b/snapshots/6cee5e81ee83917806bbde320786a8fb61efebee/config.json
+[INFO|configuration_utils.py:1109] 2026-12-12 20:02:51,099 >> Model config GptOssConfig {
+  "architectures": [
+    "GptOssForCausalLM"
+  ],
+  "attention_bias": true,
+  "attention_dropout": 0.0,
+  "bos_token_id": null,
+  "eos_token_id": 200002,
+  "experts_per_token": 4,
+  "head_dim": 64,
+  "hidden_act": "silu",
+  "hidden_size": 2880,
+  "initial_context_length": 4096,
+  "initializer_range": 0.02,
+  "intermediate_size": 2880,
+  "layer_types": [
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention"
+  ],
+  "max_position_embeddings": 131072,
+  "model_type": "gpt_oss",
+  "num_attention_heads": 64,
+  "num_experts_per_tok": 4,
+  "num_hidden_layers": 24,
+  "num_key_value_heads": 8,
+  "num_local_experts": 32,
+  "output_router_logits": false,
+  "pad_token_id": 199999,
+  "quantization_config": {
+    "modules_to_not_convert": [
+      "model.layers.*.self_attn",
+      "model.layers.*.mlp.router",
+      "model.embed_tokens",
+      "lm_head"
+    ],
+    "quant_method": "mxfp4"
+  },
+  "rms_norm_eps": 1e-05,
+  "rope_parameters": {
+    "beta_fast": 32.0,
+    "beta_slow": 1.0,
+    "factor": 32.0,
+    "original_max_position_embeddings": 4096,
+    "rope_theta": 150000,
+    "rope_type": "yarn",
+    "truncate": false
+  },
+  "router_aux_loss_coef": 0.9,
+  "sliding_window": 128,
+  "swiglu_alpha": 1.702,
+  "swiglu_limit": 7.0,
+  "tie_word_embeddings": false,
+  "transformers_version": "5.24.1",
+  "use_cache": true,
+  "vocab_size": 201088
+}
+
+2026-12-12 20:02:52,339 INFO Tokenizer vocab size: 200019
+2026-12-12 20:02:52,340 INFO Pad token: <|endoftext|>
+2026-12-12 20:02:52,340 INFO EOS token: <|return|>
+2026-12-12 20:02:52,341 INFO Loading dataset from /out/gpt-oss-tok/run/sample/head-2/input/HuggingFaceFW--fineweb-edu-87f09149ef47-100000.parquet
+2026-12-12 20:02:52,341 INFO Loading dataset from local file: /out/gpt-oss-tok/run/sample/head-2/input/HuggingFaceFW--fineweb-edu-87f09149ef47-100000.parquet
+Generating train split: 0 examples [00:00, ? examples/s]Generating train split: 100000 examples [00:01, 55597.90 examples/s]Generating train split: 100000 examples [00:01, 55572.37 examples/s]
+2026-12-12 20:02:54,361 INFO   train: 100000 examples
+2026-12-12 20:02:54,362 INFO     columns: ['id', 'text']
+2026-12-12 20:02:54,362 INFO Tokenizing train split (100000 examples)...
+2026-12-12 20:02:55,219 INFO [map operation (tokenizing train)] Main (rank 0)...
+tokenizing train (num_proc=16):   0%|          | 0/100000 [00:00<?, ? examples/s]tokenizing train (num_proc=16):   1%|          | 1000/100000 [00:02<04:39, 354.03 examples/s]tokenizing train (num_proc=16):   2%|▏         | 2000/100000 [00:02<01:59, 817.42 examples/s]tokenizing train (num_proc=16):   5%|▌         | 5000/100000 [00:03<00:37, 2556.92 examples/s]tokenizing train (num_proc=16):   8%|▊         | 8000/100000 [00:03<00:20, 4538.03 examples/s]tokenizing train (num_proc=16):  12%|█▏        | 12000/100000 [00:03<00:11, 7652.17 examples/s]tokenizing train (num_proc=16):  15%|█▌        | 15000/100000 [00:03<00:09, 9382.08 examples/s]tokenizing train (num_proc=16):  17%|█▋        | 17000/100000 [00:04<00:15, 5478.22 examples/s]tokenizing train (num_proc=16):  20%|██        | 20000/100000 [00:04<00:11, 6856.08 examples/s]tokenizing train (num_proc=16):  22%|██▏       | 22000/100000 [00:04<00:10, 7448.53 examples/s]tokenizing train (num_proc=16):  24%|██▍       | 24000/100000 [00:04<00:08, 8603.02 examples/s]tokenizing train (num_proc=16):  28%|██▊       | 28000/100000 [00:05<00:05, 12530.97 examples/s]tokenizing train (num_proc=16):  31%|███       | 31000/100000 [00:05<00:05, 13047.65 examples/s]tokenizing train (num_proc=16):  33%|███▎      | 33000/100000 [00:06<00:09, 7238.51 examples/s] tokenizing train (num_proc=16):  35%|███▌      | 35000/100000 [00:06<00:07, 8348.77 examples/s]tokenizing train (num_proc=16):  37%|███▋      | 37000/100000 [00:06<00:06, 9622.98 examples/s]tokenizing train (num_proc=16):  39%|███▉      | 39000/100000 [00:06<00:06, 8726.09 examples/s]tokenizing train (num_proc=16):  41%|████      | 41000/100000 [00:06<00:05, 9964.94 examples/s]tokenizing train (num_proc=16):  44%|████▍     | 44000/100000 [00:06<00:04, 12838.51 examples/s]tokenizing train (num_proc=16):  46%|████▌     | 46000/100000 [00:06<00:04, 11982.62 examples/s]tokenizing train (num_proc=16):  48%|████▊     | 48000/100000 [00:07<00:05, 8970.58 examples/s] tokenizing train (num_proc=16):  50%|█████     | 50000/100000 [00:07<00:05, 8497.89 examples/s]tokenizing train (num_proc=16):  52%|█████▏    | 52000/100000 [00:07<00:04, 9612.76 examples/s]tokenizing train (num_proc=16):  55%|█████▌    | 55000/100000 [00:08<00:05, 8224.25 examples/s]tokenizing train (num_proc=16):  58%|█████▊    | 58000/100000 [00:08<00:04, 10137.22 examples/s]tokenizing train (num_proc=16):  61%|██████    | 61000/100000 [00:08<00:03, 11224.11 examples/s]tokenizing train (num_proc=16):  63%|██████▎   | 63000/100000 [00:08<00:03, 11352.73 examples/s]tokenizing train (num_proc=16):  65%|██████▌   | 65000/100000 [00:09<00:04, 7558.47 examples/s] tokenizing train (num_proc=16):  68%|██████▊   | 68000/100000 [00:09<00:03, 9831.17 examples/s]tokenizing train (num_proc=16):  70%|███████   | 70000/100000 [00:09<00:02, 10941.53 examples/s]tokenizing train (num_proc=16):  72%|███████▏  | 72000/100000 [00:09<00:03, 9017.42 examples/s] tokenizing train (num_proc=16):  74%|███████▍  | 74000/100000 [00:10<00:02, 10174.36 examples/s]tokenizing train (num_proc=16):  77%|███████▋  | 77000/100000 [00:10<00:01, 12046.58 examples/s]tokenizing train (num_proc=16):  79%|███████▉  | 79000/100000 [00:10<00:01, 12280.30 examples/s]tokenizing train (num_proc=16):  81%|████████  | 81000/100000 [00:10<00:02, 7308.81 examples/s] tokenizing train (num_proc=16):  84%|████████▍ | 84000/100000 [00:11<00:01, 8270.05 examples/s]tokenizing train (num_proc=16):  85%|████████▌ | 85250/100000 [00:11<00:01, 8767.77 examples/s]tokenizing train (num_proc=16):  87%|████████▋ | 87000/100000 [00:11<00:01, 9459.55 examples/s]tokenizing train (num_proc=16):  89%|████████▉ | 89000/100000 [00:11<00:01, 10931.27 examples/s]tokenizing train (num_proc=16):  91%|█████████▏| 91250/100000 [00:11<00:00, 11233.10 examples/s]tokenizing train (num_proc=16):  94%|█████████▍| 93750/100000 [00:11<00:00, 13616.97 examples/s]tokenizing train (num_proc=16):  96%|█████████▋| 96250/100000 [00:11<00:00, 14681.14 examples/s]tokenizing train (num_proc=16):  98%|█████████▊| 98000/100000 [00:12<00:00, 11547.91 examples/s]tokenizing train (num_proc=16): 100%|█████████▉| 99750/100000 [00:12<00:00, 5662.90 examples/s] tokenizing train (num_proc=16): 100%|██████████| 100000/100000 [00:13<00:00, 7322.81 examples/s]
+2026-12-12 20:03:09,288 INFO [map operation (tokenizing train)] Main (rank 0) completed
+2026-12-12 20:03:09,290 INFO Filtered out 0/100000 examples (0.0%) rejected during tokenization of 'train' (empty documents)
+2026-12-12 20:03:10,861 INFO Loading tokenizer from /scratch/hf/hub/models--openai--gpt-oss-20b/snapshots/6cee5e81ee83917806bbde320786a8fb61efebee
+[INFO|configuration_utils.py:1035] 2026-12-12 20:03:10,886 >> loading configuration file /scratch/hf/hub/models--openai--gpt-oss-20b/snapshots/6cee5e81ee83917806bbde320786a8fb61efebee/config.json
+[INFO|configuration_utils.py:1109] 2026-12-12 20:03:10,889 >> Model config GptOssConfig {
+  "architectures": [
+    "GptOssForCausalLM"
+  ],
+  "attention_bias": true,
+  "attention_dropout": 0.0,
+  "bos_token_id": null,
+  "eos_token_id": 200002,
+  "experts_per_token": 4,
+  "head_dim": 64,
+  "hidden_act": "silu",
+  "hidden_size": 2880,
+  "initial_context_length": 4096,
+  "initializer_range": 0.02,
+  "intermediate_size": 2880,
+  "layer_types": [
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "full_attention"
+  ],
+  "max_position_embeddings": 131072,
+  "model_type": "gpt_oss",
+  "num_attention_heads": 64,
+  "num_experts_per_tok": 4,
+  "num_hidden_layers": 24,
+  "num_key_value_heads": 8,
+  "num_local_experts": 32,
+  "output_router_logits": false,
+  "pad_token_id": 199999,
+  "quantization_config": {
+    "modules_to_not_convert": [
+      "model.layers.*.self_attn",
+      "model.layers.*.mlp.router",
+      "model.embed_tokens",
+      "lm_head"
+    ],
+    "quant_method": "mxfp4"
+  },
+  "rms_norm_eps": 1e-05,
+  "rope_parameters": {
+    "beta_fast": 32.0,
+    "beta_slow": 1.0,
+    "factor": 32.0,
+    "original_max_position_embeddings": 4096,
+    "rope_theta": 150000,
+    "rope_type": "yarn",
+    "truncate": false
+  },
+  "router_aux_loss_coef": 0.9,
+  "sliding_window": 128,
+  "swiglu_alpha": 1.702,
+  "swiglu_limit": 7.0,
+  "tie_word_embeddings": false,
+  "transformers_version": "5.24.1",
+  "use_cache": true,
+  "vocab_size": 201088
+}
+
+2026-12-12 20:03:11,636 INFO Tokenizer vocab size: 200019
+2026-12-12 20:03:11,636 INFO Pad token: <|endoftext|>
+2026-12-12 20:03:11,637 INFO EOS token: <|return|>
+[preparation] RESULT {"tokens_per_second": 5533699.210076518, "content_sha256": "ea1f4b362cba9fb02f5bdd1b1b4f13241bd0a8a33cf168711b65f74480ceb70c", "workers": 16}
