@@ -1,0 +1,14 @@
+{
+ "gsm8k/base": 46.67,
+ "gsm8k/tuned": 50.0,
+ "gsm8k/delta": 3.33,
+ "gsm8k/delta_se": 2.01,
+ "mmlu/base": 76.33,
+ "mmlu/tuned": 76.17,
+ "mmlu/delta": -0.17,
+ "mmlu/delta_se": 0.9,
+ "ifeval/base": 77.22,
+ "ifeval/tuned": 76.39,
+ "ifeval/delta": -0.83,
+ "ifeval/delta_se": 2.1
+}

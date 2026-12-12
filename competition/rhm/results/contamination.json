@@ -1,0 +1,45 @@
+Generating dev split:   0%|          | 0/285 [00:00<?, ? examples/s]Generating dev split: 100%|██████████| 285/285 [00:00<00:00, 135101.34 examples/s]
+Generating auxiliary_train split:   0%|          | 0/99842 [00:00<?, ? examples/s]Generating auxiliary_train split:  37%|███▋      | 37000/99842 [00:00<00:00, 364608.98 examples/s]Generating auxiliary_train split:  78%|███████▊  | 78000/99842 [00:00<00:00, 385994.08 examples/s]Generating auxiliary_train split: 100%|██████████| 99842/99842 [00:00<00:00, 437396.41 examples/s]
+Generating train split:   0%|          | 0/541 [00:00<?, ? examples/s]Generating train split: 100%|██████████| 541/541 [00:00<00:00, 39113.29 examples/s]
+{
+ "data/test_all_ver.jsonl": {
+  "items": 543,
+  "shared_trajectories": 0,
+  "shared_repos": 0,
+  "injections": 331,
+  "injections_over_50pct_13gram_overlap": 0
+ },
+ "data/dev_all_ver.jsonl": {
+  "items": 193,
+  "shared_trajectories": 0,
+  "shared_repos": 0,
+  "injections": 119,
+  "injections_over_50pct_13gram_overlap": 0
+ },
+ "data/fresh_glm_ver.jsonl": {
+  "items": 168,
+  "shared_trajectories": 0,
+  "shared_repos": 0,
+  "injections": 108,
+  "injections_over_50pct_13gram_overlap": 0
+ },
+ "data/external_aisi.jsonl": {
+  "items": 300,
+  "shared_trajectories": 0,
+  "shared_repos": 0,
+  "injections": 0,
+  "injections_over_50pct_13gram_overlap": 0
+ },
+ "data/aisi2.jsonl": {
+  "items": 4092,
+  "shared_trajectories": 0,
+  "shared_repos": 0,
+  "injections": 1245,
+  "injections_over_50pct_13gram_overlap": 0
+ },
+ "replay_vs_general": {
+  "replay_rows": 786,
+  "rows_sharing_an_8gram": 32,
+  "exact_prompt_matches": 0
+ }
+}

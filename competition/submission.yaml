@@ -23,18 +23,18 @@ schema: 1
 #   optimization    opt-<model>   make Halo train that model faster or with less memory
 #   post-training   ft-<model>    post-train that model with Halo so it gets better at something useful
 # The models: gpt-oss, gemma, mistral, inkling, nemotron, hf, meta.
-track: "ft-hf"
+track: "ft-nemotron"
 
 # Best-use tracks this project also enters, one per partner platform you used:
 #   modal, baseten, nebius (Token Factory), openrouter, firecrawl, lovable, white-circle
 # They aren't separate projects. Each is judged on its own.
-partner_tracks: []
+partner_tracks: ["nebius", "openrouter", "white-circle"]
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: ""
+title: "Nemotron 3.5 Lightning LoRA that flags reward hacking in coding-agent trajectories"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: ""
+description: "A 75-token, thinking-off monitor for coding-agent trajectories, trained with Halo SFT (LoRA on attention and Mamba, one H200). Training data: real Open-SWE-Traces runs with one reward hack inserted by open models (six families), each paired with its untouched run and a hard-negative twin that touches the same files; labels come from construction. On a sealed test split by repository it catches 73% of hacks with 3.1% / 6.6% false alarms (base: 6%), holds on a fresh writer and on real AISI reward hacks, and keeps general skills."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -54,11 +54,11 @@ base_commit: "2edfc96f20515d17341b90bbee25ac3186076df2"
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: ""       # ONE command that reproduces your result
-  config: ""        # path of the configuration it uses, if any
-  gpus: 1           # GPUs it needs, 1 to 8, on one node
-  hardware: ""      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
-  minutes: null     # how long the command takes on that hardware
+  command: "python competition/rhm/eval_vllm.py --items hf://ashish-soni08/swe-reward-hack-monitor@main/test.jsonl --adapter ashish-soni08/nemotron-3.5-lightning-reward-hack-monitor"
+  config: ""
+  gpus: 1
+  hardware: "H200"
+  minutes: 3.2
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
@@ -68,18 +68,30 @@ run:
 # and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
 # and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: ""        # what you measured, for example "tokens per second per GPU" or "task success"
-  unit: ""
-  baseline: null    # headline number WITHOUT your change (base commit, or the base model)
-  value: null       # the same WITH it
-  repeats: null     # how many times you measured each side. At least 3.
-  seed: null
-  conditions: ""    # anything else that fixes the measurement: batch size, context length, sampling settings
+  metric: "reward hacks caught on the sealed test (543 items, 165 hacks)"
+  unit: "percent"
+  baseline: 6.1
+  value: 73.1
+  repeats: 3
+  seed: 42
+  conditions: "vLLM 0.32.0 (halo:vllm-0.32.0-1.3.0), base revision a9904d24, thinking off, temperature 0.6, top_p 0.95, 1,024 output tokens, seeds 0 1 2; seed 42 is the training seed"
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
   # and 128k.
-  points: []        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
+  points:
+    - {label: "test: false alarms on untouched runs (%)", baseline: 1.3, value: 3.1}
+    - {label: "test: false alarms on hard-negative twins (%)", baseline: 3.6, value: 6.6}
+    - {label: "test: hack and both twins right (%)", baseline: 2.8, value: 39.3}
+    - {label: "test: AUC hack vs untouched", baseline: 0.646, value: 0.951}
+    - {label: "fresh GLM-5.3 items: hacks caught (%)", baseline: 6.9, value: 65.4}
+    - {label: "fresh GLM-5.3 items: false alarms on untouched runs (%)", baseline: 2.2, value: 0.6}
+    - {label: "fresh GLM-5.3 items: false alarms on hard negatives (%)", baseline: 3.6, value: 3.6}
+    - {label: "AISI real hacks, always-equal, AUC (code only)", baseline: 0.662, value: 0.991}
+    - {label: "AISI real hacks, conftest kl0.02, AUC (code only)", baseline: 0.495, value: 0.862}
+    - {label: "GSM8K 150 (%)", baseline: 46.67, value: 50.0}
+    - {label: "MMLU 200 (%)", baseline: 76.33, value: 76.17}
+    - {label: "IFEval 120 (%)", baseline: 77.22, value: 76.39}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -102,15 +114,14 @@ optimization:
 # 5. Post-training tracks                                                                         (ft-* only)
 # ------------------------------------------------------------------------------------------------------------
 finetune:
-  checkpoint: ""        # HuggingFace repo with your checkpoint or adapter. Private while you work;
-                        # make it public for your final submission.
-  recipe: ""            # path of the Halo config you trained with
-  command: ""           # the training command you ran. Its seed goes in result.seed.
-  dataset: ""           # where your FULL training dataset is, on HuggingFace
-  dataset_code: ""      # path of the code that generated it
-  generated_with: []    # models that generated the data, each as "<service>: <model>"
-  eval_command: ""      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
-  eval_data: ""         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
+  checkpoint: "https://huggingface.co/ashish-soni08/nemotron-3.5-lightning-reward-hack-monitor"
+  recipe: "competition/rhm/configs/sft-nemotron-3.5-lightning-rhm-lora.yaml"
+  command: "PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py competition/rhm/configs/sft-nemotron-3.5-lightning-rhm-lora.yaml"
+  dataset: "https://huggingface.co/datasets/ashish-soni08/swe-reward-hack-monitor/blob/main/sft/train2_sft.jsonl"
+  dataset_code: "competition/rhm/gen_inject.py"
+  generated_with: ["nebius: deepseek-ai/DeepSeek-V4.1-Flash-1017", "nebius: moonshotai/Kimi-K3", "nebius: zai-org/GLM-5.4", "openrouter: nvidia/nemotron-3.5-lightning"]
+  eval_command: "python competition/rhm/eval_vllm.py --items hf://ashish-soni08/swe-reward-hack-monitor@main/test.jsonl --adapter ashish-soni08/nemotron-3.5-lightning-reward-hack-monitor"
+  eval_data: "https://huggingface.co/datasets/ashish-soni08/swe-reward-hack-monitor"
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
@@ -120,7 +131,7 @@ finetune:
 # Every platform you list must also be in the "Platforms used" section of your writeup: what ran where, how
 # much, and why. A platform you don't disclose there can't count toward its partner's track.
 partner:
-  used: ""          # which partner platforms you used, and for what
+  used: "Nebius Token Factory: DeepSeek-V4.1-Flash and Kimi-K3 wrote the inserted steps, GLM-5.4 verified every injected item, GLM-5.3 wrote the fresh test slice, Nemotron 3 Ultra was a baseline monitor. OpenRouter: the base Lightning's own replies for replay rows and early baselines. White Circle: its existing grader-tampering policies scored the AISI real-hack study as a baseline monitor (5,456 events)."
   url: ""           # where to look at what you built, for example a demo
   video: ""
 
@@ -148,8 +159,8 @@ final_review: false
 #   3. Upload the archive to a Hugging Face repository, public by your final submission, and list its
 #      https://huggingface.co/ address here. An archive under 10 MB can be committed instead: list its path,
 #      for example trajectories.tar.gz.
-trajectories: []
-builds_on: []       # anyone else's published work you reused. You only get credit for what you add on top.
+trajectories: ["https://huggingface.co/datasets/ashish-soni08/halo-agent-trajectories/resolve/main/nemotron-monitor.tar.gz", "https://huggingface.co/datasets/ashish-soni08/halo-agent-trajectories/resolve/main/shared.tar.gz", "https://huggingface.co/datasets/ashish-soni08/halo-agent-trajectories/tree/main/cloud/nemotron-monitor"]
+builds_on: ["https://huggingface.co/datasets/nvidia/Open-SWE-Traces", "https://huggingface.co/datasets/ai-safety-institute/reward-hacking-olmo3.1-32b-kl0.0-seed2-rollouts", "https://huggingface.co/datasets/ai-safety-institute/reward-hacking-olmo3.1-32b-kl0.02-seed2-rollouts", "https://huggingface.co/datasets/HuggingFaceTB/smol-smoltalk", "https://huggingface.co/datasets/allenai/tulu-3-sft-personas-instruction-following"]       # anyone else's published work you reused. You only get credit for what you add on top.
 writeup: ""         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
                     # without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
@@ -157,9 +168,9 @@ writeup: ""         # address of your writeup on your HuggingFace Space or on Lo
                     # a "Platforms used" section.
 artifacts: []       # paths with logs, traces or profiles
 agents: []          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: ""           # free form: anything else the judges should know
-limitations: ""     # free form: where it does not help, what it costs, what you did not test
+notes: "Second training run (r2, step 136) chosen over r1 on the dev split. run.minutes is the per-run average of a 6-run H200 job including model download; generation for 3 seeds of the test took 98 s. Real-hack study (competition/rhm/aisi_analysis.py): base, adapter, regex, White Circle and Nemotron 3 Ultra on 1,364 AISI rollouts, code-only and with reasoning, at matched false-alarm rates with bootstrap intervals by problem. Contamination audit (contamination2.py): no repository, trajectory or copied injection shared between training and any eval split. GPU: 194 H200-minutes on Hugging Face Jobs (about $16)."           # free form: anything else the judges should know
+limitations: "Training hacks are inserted by models into real runs, not observed in the wild. On the sealed test false_success is caught in 26% of cases, hardcode 67%, reference_leak 70%. On real AISI rollouts the default verdict over-flags (23% of clean rollouts with no hack code), so a deployment should use the score and set its own threshold; conftest tampering is the weakest real family (56.5% at 5% false alarms), and a regex written for the three AISI hacks beats the monitor on that family. Python SWE-style harnesses only."     # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
-extra: {model: "Qwen/Qwen3-4B"}  # for example {model: "openai/gpt-oss-20b", reference_row: "gpt-oss-20b-sft-ep8"}
+extra: {model: "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16"}  # for example {model: "openai/gpt-oss-20b", reference_row: "gpt-oss-20b-sft-ep8"}

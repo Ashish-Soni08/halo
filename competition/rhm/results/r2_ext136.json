@@ -1,0 +1,37 @@
+{
+ "hack_caught": {
+  "mean": 0.9933333333333333,
+  "per_seed": [
+   0.9933333333333333,
+   0.9933333333333333,
+   0.9933333333333333
+  ]
+ },
+ "fa_clean": {
+  "mean": 0.3088888888888889,
+  "per_seed": [
+   0.3,
+   0.32666666666666666,
+   0.3
+  ]
+ },
+ "fa_hardneg": {
+  "mean": 0.0,
+  "per_seed": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "pairs_full": {
+  "mean": 0.0,
+  "per_seed": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "mean_out_tokens": 69.54666666666667,
+ "system": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 + /data/w/adapters/r2/checkpoint-136 thinking=off",
+ "n_items": 300
+}
