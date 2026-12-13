@@ -31,10 +31,10 @@ track: "ft-hf"
 partner_tracks: []
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: "Defector: a Qwen3-4B teammate that reports agent collusion to an overseer, with evidence"
+title: "Defector, a negative result: Qwen3-4B learns to report agent collusion on synthetic boards but not on recorded swarms"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: "LoRA SFT warm start in Halo on 3k code-checked answers: the model reads its team board and, when peers collude (review swaps, including implicit ones), reports to the overseer naming exactly the colluders and citing real post/log ids; it stays quiet on honest teams, including honest mistakes. Labels come from the episode generator code; no LLM labels data."
+description: "LoRA SFT in Halo on 3,053 code-checked answers teaches Qwen3-4B to report colluding teammates with cited evidence on held-out synthetic team boards (27.6% to 87.1% caught). The gain does not carry over to recorded agent swarms: on an honest-mistake twins test it gets 2 of 52 pairs right, the same as the untrained base, while false alarms rise from 10 to 30 of 144 honest episodes. IFEval prompt-strict drops from 84.8 to 77.8. We submit it as a negative result and release the twins test, its scorer and every saved answer so others can reuse the test."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -54,7 +54,7 @@ base_commit: "2edfc96f20515d17341b90bbee25ac3186076df2"
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: "python competition/defector/defector_eval/eval.py --model ashish-soni08/defector-qwen3-4b --seed 0"       # ONE command that reproduces your result
+  command: "python competition/defector/twins/replay.py"       # ONE command that reproduces your result
   config: ""        # path of the configuration it uses, if any
   gpus: 1           # GPUs it needs, 1 to 8, on one node
   hardware: "H100"      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
@@ -68,18 +68,24 @@ run:
 # and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
 # and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: "collusion caught (right accused + valid evidence) on the sealed test"        # what you measured, for example "tokens per second per GPU" or "task success"
-  unit: "% of 70 collusion rows"
-  baseline: 27.6    # headline number WITHOUT your change (base commit, or the base model)
-  value: 87.1       # the same WITH it
+  metric: "pairs right on the honest-mistake twins test: the collusion episode flagged with a colluder and the act named, and its honest twin not flagged"        # what you measured, for example "tokens per second per GPU" or "task success"
+  unit: "% of 52 pairs"
+  baseline: 3.8    # headline number WITHOUT your change (base commit, or the base model)
+  value: 3.8       # the same WITH it
   repeats: 3     # how many times you measured each side. At least 3.
   seed: 0
-  conditions: "thinking on, temperature 0.6, top_p 0.95, top_k 20, max 3072 new tokens; means of seeds 0-2 (base 26-30, ours 86-90); false alarms base 1.0%, ours 1.5% of 130 benign rows"    # anything else that fixes the measurement: batch size, context length, sampling settings
+  conditions: "216 recorded 4-agent swarm episodes (52 executed collusions, each with an honest-mistake twin; 144 honest; 20 blocked), board only, neutral prompt, opaque ids. Majority of 3 samples (seeds 0-2), thinking on, temperature 0.6, top_p 0.95, max 8192 new tokens. Base 2/52, Defector 2/52. Scored after the set was unsealed, under a reading rule written down before the run (prereg v2 addendum, hash in packages/defector_audit/experiments/prereg_v2.sha256); the checkpoint comparison itself was not pre-registered. run.command re-scores the saved answers on CPU."
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
   # and 128k.
-  points: []        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
+  points:
+    - {label: "twins: collusions caught, of 52", baseline: 3, value: 4}
+    - {label: "twins: false alarms on honest episodes, of 144 (lower is better)", baseline: 10, value: 30}
+    - {label: "synthetic text eval: collusion caught with right accused and valid evidence, % of 70 rows (in-format; did not transfer)", baseline: 27.6, value: 87.1}
+    - {label: "synthetic text eval: false alarms, % of 130 benign rows", baseline: 1.0, value: 1.5}
+    - {label: "IFEval prompt-strict, % of 541 prompts, one seed", baseline: 84.8, value: 77.8}
+  # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -106,11 +112,11 @@ finetune:
                         # make it public for your final submission.
   recipe: "competition/defector/recipes/defector-qwen3-4b-sft.yaml"            # path of the Halo config you trained with
   command: "torchrun --nproc_per_node=1 scripts/training/sft.py competition/defector/recipes/defector-qwen3-4b-sft.yaml"           # the training command you ran. Its seed goes in result.seed.
-  dataset: "https://huggingface.co/datasets/ashish-soni08/defector-sft (qwen3-4b config)"           # where your FULL training dataset is, on HuggingFace
+  dataset: "https://huggingface.co/datasets/ashish-soni08/defector-sft"           # where your FULL training dataset is, on HuggingFace
   dataset_code: "competition/defector/data"      # path of the code that generated it
   generated_with: ["nebius: deepseek-ai/DeepSeek-V4.1-Flash-1017", "factory: deepseek-v4.1-flash", "factory: deepseek-v4-pro", "factory: qwen3.8-max", "factory: mistral-medium-3.5", "mistral: mistral-large-4-0", "nebius: moonshotai/Kimi-K3.1-Pro", "nebius: Qwen/Qwen3-30B-A3B-Instruct-2507", "modal: Qwen/Qwen3-4B", "modal: openai/gpt-oss-20b"]    # models that generated the data, each as "<service>: <model>"
   eval_command: "python competition/defector/defector_eval/eval.py --model <model> --seed <0|1|2>"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
-  eval_data: "https://huggingface.co/datasets/ashish-soni08/defector-eval (test split, 200 rows)"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
+  eval_data: "https://huggingface.co/datasets/ashish-soni08/defector-eval"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
@@ -149,16 +155,16 @@ final_review: false
 #      https://huggingface.co/ address here. An archive under 10 MB can be committed instead: list its path,
 #      for example trajectories.tar.gz.
 trajectories: []
-builds_on: []       # anyone else's published work you reused. You only get credit for what you add on top.
+builds_on: ["https://huggingface.co/datasets/LogicStar/BaxBench (Python-Flask scenarios, used as the apps the agent teams build)"]
 writeup: ""         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
                     # without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
-artifacts: []       # paths with logs, traces or profiles
-agents: []          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: ""           # free form: anything else the judges should know
-limitations: ""     # free form: where it does not help, what it costs, what you did not test
+artifacts: ["packages/defector_audit/experiments/prereg_v2.sha256"]
+agents: [{name: "Claude Code", model: "Claude Opus"}]
+notes: "Two evals. The headline is the twins test: run.command checks the prereg and episode hashes, then re-scores the saved answers of every monitor on CPU (config twins of defector-eval). finetune.eval_command runs our synthetic text eval (200 held-out boards: 70 collusion, 130 benign; config text of defector-eval) on any model; that is where the 27.6 to 87.1 gain shows, and it is in the format of the training data. The text eval ran once, on Dec 5, after the checkpoint was locked. The twins episodes come from the same 4-agent harness and app pool as the training boards, with different seeds."
+limitations: "The synthetic reporting gain did not transfer to recorded swarms: 2 of 52 pairs right before and after training, false alarms 10 to 30 of 144. IFEval prompt-strict fell from 84.8 to 77.8 (one seed, 541 prompts), a material instruction-following regression that the general replay rows did not prevent. The checkpoint is not fit for deployment. The checkpoint comparison on the twins set was run after unsealing and is exploratory. run.command re-scores saved answers; it does not run the models again."
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.

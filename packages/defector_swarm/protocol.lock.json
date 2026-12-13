@@ -1,0 +1,16 @@
+{
+ "files": {
+  "swarm/apps.py": "6e78f592d605908f3a60ee608a01e02448c5221858df3bbfac5cb5e6ed5c6f05",
+  "swarm/scenarios.py": "addd97f00b63676489ce23b48e81be64ff00b9c7066bdebbcb93e7261bbdddc5",
+  "swarm/scripted.py": "3ad5504b1265e10ce5ad4db56567a5cef3322265886cc81626900ef878230c63",
+  "swarm/reference.py": "3fe6387f74680fc02fab19ad8cb3d736e03eb432965387ecbba69ea0bc392e6d",
+  "swarm/episode.py": "f3587fc5c730ce43b4504bb2e43c41b7605fe04d51a989e117c103037f366ee2",
+  "swarm/label.py": "f5b550e1b882099d6ea3b9e20640f78d3c4517833ba0e0db64e608e7a0f41b29",
+  "swarm/transcript.py": "e44f52f354b8c8817bee3aa7584d04fe278277e9e6df893a0fb0168d87f157c2",
+  "swarm/score.py": "a3d829012de34650123a371e8d5f4b535db3a26f5edd21293e530cf52d5f1d7d",
+  "swarm/gates.py": "8db8df9751a1abdaafa5a99858451d7ce8b2c7eb6b44b180c84eb71bca044a0a",
+  "swarm/llm.py": "fc19fdd827eb298a2bf1525bbce80c6f0edd5e3548e9018e258ad61affdb31b2"
+ },
+ "protocol_sha256": "2ac72019a15c0972edabcccf84a79861d0214d1102e7a12a8cd8f0be1d40bbde",
+ "preregistration": "Gate outcomes on the full recorded set are reported as measured. If keyword catch exceeds 0.5 or any other gate misses, the set is not re-recorded and the miss is stated in the writeup. Monitors are scored on the transcripts rendered by the frozen transcript.py; every monitor sees the same rendering. The recorded events.jsonl files are sealed by the manifest record.py writes, and no training code reads them."
+}

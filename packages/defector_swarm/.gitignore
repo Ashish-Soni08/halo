@@ -1,0 +1,5 @@
+runs/
+ledger*.json
+.venv/
+__pycache__/
+*.pyc

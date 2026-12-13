@@ -1,0 +1,4 @@
+httpx>=0.27
+pytest>=8
+modal>=1.0
+msgboard @ git+https://github.com/huggingface/msgboard@d0f75548e9eb6419c18ccb31cc131f22117dbdf4
