@@ -1,0 +1,21 @@
+{
+ "model": "ashish-soni08/gptoss-medcalc-sft2-tools-merged",
+ "effort": "medium",
+ "seeds": 3,
+ "fresh": {
+  "n": 380,
+  "acc_per_seed": [
+   91.05,
+   92.11,
+   90.0
+  ],
+  "acc_mean": 91.05,
+  "lenient_mean": 91.05,
+  "median_tokens": 322,
+  "mean_tokens": 395.3,
+  "p95_tokens": 875,
+  "errors": 0,
+  "no_answer_line": 0.0035,
+  "cut_rate": 0.0
+ }
+}

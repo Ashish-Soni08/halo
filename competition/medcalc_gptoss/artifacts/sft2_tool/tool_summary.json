@@ -1,0 +1,16 @@
+{
+ "model": "ashish-soni08/gptoss-medcalc-sft2-tools-merged",
+ "effort": "medium",
+ "simple": {
+  "n": 400,
+  "pass": 86.25,
+  "no_call": 9,
+  "errors": 0
+ },
+ "live_simple": {
+  "n": 258,
+  "pass": 79.84,
+  "no_call": 10,
+  "errors": 2
+ }
+}

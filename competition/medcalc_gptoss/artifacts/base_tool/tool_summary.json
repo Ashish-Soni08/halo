@@ -1,0 +1,16 @@
+{
+ "model": "unsloth/gpt-oss-20b-BF16",
+ "effort": "medium",
+ "simple": {
+  "n": 400,
+  "pass": 0.0,
+  "no_call": 400,
+  "errors": 400
+ },
+ "live_simple": {
+  "n": 258,
+  "pass": 0.0,
+  "no_call": 258,
+  "errors": 258
+ }
+}

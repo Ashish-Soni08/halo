@@ -15,7 +15,7 @@ update this file in the same commit as the manifest, and state no number here th
 
 ## What changed and why
 
-gpt-oss-20b gets about half of MedCalc-Bench Verified's clinical calculator questions right; Qwen4-35B-A3B gets 79.2%.
+gpt-oss-20b gets about half of MedCalc-Bench Verified's clinical calculator questions right; Qwen4-35B-A3B gets 79.2% (80.2% in a later re-run with the same settings).
 We distil the gap with a LoRA SFT in Halo: 2,723 correct Qwen4 traces on Verified train items (1,250 hint-rationalized:
 Qwen4 re-solved the item with the reference explanation in view, kept only when correct and never citing it, trained
 without the hint; 1,473 rejection-sampled), reasoning in the harmony analysis channel, plus 583 gpt-oss-20b self-replay
@@ -67,12 +67,12 @@ reference calls) and [BFCL v3](https://github.com/ShishirPatil/gorilla) (tool-us
 
 ## Limits
 
-The model learns Qwen4's reading of the calculators, scoring conventions included; severity scores barely move and
+Research model, not for clinical use. The model learns Qwen4's reading of the calculators, scoring conventions included; severity scores barely move and
 Glasgow Coma Score gets worse; each calculator has only 20 items. About 3 points of the base deficit are replies with no
 `ANSWER:` line; against the lenient base the gain is +19.3. Tool use is checked on single-call BFCL only, not multi-turn
 or parallel calls. At reasoning effort low sft1 scored 70.5; sft2 was not run at low, and high was not tested. General
 and tool checks are one seed. For sft1, a retrain from `retrain.sh` reproduced the result (72.9 seed 0, 74.2 seed 1;
-`results/rehearsal_dec13.md`).
+`results/rehearsal_dec13.md`). The submitted sft2's own eval outputs (per-item test, fresh and BFCL results with summaries), the matching base re-run and the sft2 training log are in [`competition/medcalc_gptoss/artifacts/`](medcalc_gptoss/artifacts/).
 
 ## Acknowledgment
 

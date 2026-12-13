@@ -1,0 +1,21 @@
+{
+ "model": "unsloth/gpt-oss-20b-BF16",
+ "effort": "medium",
+ "seeds": 3,
+ "fresh": {
+  "n": 380,
+  "acc_per_seed": [
+   75.53,
+   74.74,
+   73.42
+  ],
+  "acc_mean": 74.56,
+  "lenient_mean": 75.79,
+  "median_tokens": 337,
+  "mean_tokens": 499.9,
+  "p95_tokens": 1179,
+  "errors": 0,
+  "no_answer_line": 0.1482,
+  "cut_rate": 0.0026
+ }
+}
