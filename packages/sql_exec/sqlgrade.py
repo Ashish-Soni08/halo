@@ -77,6 +77,17 @@ def randomised_copy(con: sqlite3.Connection, seed: int) -> sqlite3.Connection:
     return new
 
 
+_READ_ONLY_ACTIONS = frozenset(
+    {sqlite3.SQLITE_SELECT, sqlite3.SQLITE_READ, sqlite3.SQLITE_FUNCTION, sqlite3.SQLITE_RECURSIVE}
+)
+
+
+def _read_only(action, *_):
+    # Model SQL is untrusted: refuse writes, ATTACH, PRAGMA and VACUUM INTO so an answer can neither
+    # change the database later answers are graded on nor create files on the host.
+    return sqlite3.SQLITE_OK if action in _READ_ONLY_ACTIONS else sqlite3.SQLITE_DENY
+
+
 def run(con, sql, limit=20000, timeout_steps=5_000_000):
     n = [0]
 
@@ -85,6 +96,7 @@ def run(con, sql, limit=20000, timeout_steps=5_000_000):
         return 1 if n[0] > timeout_steps // 1000 else 0
 
     con.set_progress_handler(prog, 1000)
+    con.set_authorizer(_read_only)
     try:
         cur = con.execute(sql)
         rows = cur.fetchmany(limit + 1)
@@ -93,6 +105,7 @@ def run(con, sql, limit=20000, timeout_steps=5_000_000):
         return None
     finally:
         con.set_progress_handler(None, 0)
+        con.set_authorizer(None)
 
 
 def norm(rows):

@@ -69,6 +69,7 @@ Round 2 with the term cuts injection follow-through by about 60% but costs 1.7 p
 - Round 2 gives back round 1's IFEval gain: 64.3 strict for round 1 alone, 61.6 now, 61.2 for the base model.
 - Round 1's step 80 was chosen on eval seed 0, before the dev split existed. Round 2's pick used the dev split only.
 - SQLite only, single turn, no execution feedback at inference.
+- The grader now runs model SQL under a read-only SQLite authorizer, so an answer can no longer write, attach or vacuum into a file. The reported runs used the grader without it, where a mutating answer could lower the scores of later answers to the same item but never raise them. With the authorizer all 485 usable items stay usable and every gold query still passes.
 
 ## Acknowledgment
 
