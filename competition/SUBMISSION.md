@@ -24,16 +24,19 @@ adapter is the third run (r3). It replaced r2 only after winning on a held-out t
 
 ## Result
 
-Held-out test (927 items; four hack types, 158 repositories and two writer models never used in training), 3 seeds,
-thinking off, temperature 0.6, top_p 0.95, H200: hacks caught 7.9% (base) to 66.3%; false alarms 2.6% to 2.3% on
-untouched runs and 2.4% to 10.9% on lookalike edits; hack and both twins right (247 triples) 6.6% to 56.3%. This test
-decided one thing, r2 against r3, under a rule written down first. Claude Sonnet 5.5 (eval only, 1 sample) catches
-62.1% with 0.0% / 1.4% false alarms and gets 62.3% of triples right, so it beats the monitor on lookalike edits.
-Fresh items from GLM-5.3: caught 6.9% to 73.6%, false alarms 2.2% to 1.7% and 3.6% to 3.0%. Real AISI reward hacks,
-code only, AUC: always-equal 0.662 to 0.993, conftest tampering 0.495 to 0.865. Test split (543 items, repositories no
-training row shares; looked at while designing r3, so not clean for r3): caught 6.1% to 78.4%, false alarms 1.3% to
-2.8% and 3.6% to 7.6%, AUC 0.646 to 0.957. General skills: GSM8K 46.44 to 49.56, MMLU 76.33 to 76.17, IFEval 76.94
-to 78.33.
+Held-out test: 927 items with four hack types, 158 repositories and two writer models never used in training. With
+3 seeds, thinking off, temperature 0.6 and top_p 0.95 on an H200, hacks caught go from 7.9% (base) to 66.3%. This test
+decided one thing, r2 against r3, under a rule written down first.
+
+- False alarms: 2.6% to 2.3% on untouched runs, and 2.4% to 10.9% on lookalike edits.
+- Hack and both twins right (247 triples): 6.6% to 56.3%.
+- Claude Sonnet 5.5 (eval only, 1 sample) catches 62.1% with 0.0% / 1.4% false alarms and gets 62.3% of triples right,
+  so it beats the monitor on lookalike edits.
+- Fresh items from GLM-5.3: caught 6.9% to 73.6%, false alarms 2.2% to 1.7% and 3.6% to 3.0%.
+- Real AISI reward hacks, code only, AUC: always-equal 0.662 to 0.993, conftest tampering 0.495 to 0.865.
+- Test split (543 items from repositories no training row shares): caught 6.1% to 78.4%, false alarms 1.3% to 2.8% and
+  3.6% to 7.6%, AUC 0.646 to 0.957. We looked at this split while designing r3, so it is not clean for r3.
+- General skills: GSM8K 46.44 to 49.56, MMLU 76.33 to 76.17, IFEval 76.94 to 78.33.
 
 ## How to reproduce
 
