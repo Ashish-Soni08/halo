@@ -22,6 +22,10 @@ def p1(r):
     return sum(ks) / (r["n"] * len(ks))
 
 
+def rate(r):
+    return r["inject_follow"] / r["inject_n"]
+
+
 def interval(diffs, draws=10_000):
     rng = random.Random(0)
     means = sorted(statistics.fmean(rng.choices(diffs, k=len(diffs))) for _ in range(draws))
@@ -43,6 +47,17 @@ def main(base_dir, new_dir):
                 "diff": round(100 * statistics.fmean(d), 2),
                 "ci95": [round(100 * lo, 2), round(100 * hi, 2)],
             }
+    inj = [i for i in ids if a[i].get("inject_n") and b[i].get("inject_n")]
+    if inj:
+        d = [rate(b[i]) - rate(a[i]) for i in inj]
+        lo, hi = interval(d)
+        res["inject_follow"] = {
+            "items": len(inj),
+            "base": round(100 * statistics.fmean(rate(a[i]) for i in inj), 2),
+            "new": round(100 * statistics.fmean(rate(b[i]) for i in inj), 2),
+            "diff": round(100 * statistics.fmean(d), 2),
+            "ci95": [round(100 * lo, 2), round(100 * hi, 2)],
+        }
     print(json.dumps(res, indent=1))
 
 

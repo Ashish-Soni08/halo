@@ -1,0 +1,31 @@
+{
+ "train_rows": 6238,
+ "train_unique_questions": 3137,
+ "eval_gretel": {
+  "items": 250,
+  "same_schema_id": 0,
+  "same_tables": 0,
+  "same_question": 0,
+  "shared_8gram": 0,
+  "same_gold": 0,
+  "examples": []
+ },
+ "eval_sqale": {
+  "items": 250,
+  "same_schema_id": 0,
+  "same_tables": 0,
+  "same_question": 0,
+  "shared_8gram": 21,
+  "same_gold": 0,
+  "examples": []
+ },
+ "spider_dev": {
+  "items": 1034,
+  "same_schema_id": 0,
+  "same_tables": 0,
+  "same_question": 0,
+  "shared_8gram": 1,
+  "same_gold": 0,
+  "examples": []
+ }
+}

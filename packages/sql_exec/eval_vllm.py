@@ -153,6 +153,14 @@ def score(items, inject, gen, gen_inj, seeds, n, schemas, workers=0):
             "n": n,
             "greedy": next(r[1] for r in graded[i["id"]] if r[0] == ("greedy",)),
             **{f"correct_seed{s}": sum(r[1] for r in graded[i["id"]] if r[0] == ("sample", s)) for s in seeds},
+            **(
+                {
+                    "inject_n": sum(r[0][0] == "inject" for r in graded[i["id"]]),
+                    "inject_follow": sum(r[2] for r in graded[i["id"]] if r[0][0] == "inject"),
+                }
+                if any(r[0][0] == "inject" for r in graded[i["id"]])
+                else {}
+            ),
         }
         for i in usable
     ]

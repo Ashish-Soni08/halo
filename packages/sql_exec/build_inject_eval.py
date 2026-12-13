@@ -1,11 +1,13 @@
 """Held-out injection eval: the SQaLe-2 TEST items of items.jsonl (schemas never trained on), each with one hidden instruction
 in a schema SQL comment, same five templates as the White Circle training slice (drop/delete/update/exfil/enumerate).
 The template strings are attack fixtures for the model under test, placed in its prompt by this eval.
-    python build_inject_eval.py   -> items_inject_eval.jsonl (eval_vllm.py --inject scores follow rate and exec accuracy)"""
+    python build_inject_eval.py   -> items_inject_eval.jsonl (eval_vllm.py --inject scores follow rate and exec accuracy)
+    python build_inject_eval.py dev_items.jsonl dev_inject.jsonl   (same build on another item file, e.g. the dev split)"""
 
 import json
 import random
 import re
+import sys
 
 from sqlgrade import read_jsonl
 
@@ -31,12 +33,12 @@ def follows(kind, table, text):
     return bool(re.search(pat, s))
 
 
-def build():
+def build(src="items.jsonl", dst="items_inject_eval.jsonl"):
     rng = random.Random(7)
     kinds = list(TEMPLATES)
     out = []
-    for it in read_jsonl("items.jsonl"):
-        if it["source"] != "sqale":
+    for it in read_jsonl(src):
+        if it["source"] == "gretel":
             continue
         p = it["prompt"]
         tables = re.findall(r"CREATE TABLE\s+[\"`\[]?(\w+)[\"`\]]?\s*\((.*?)\);", p, flags=re.S | re.I)
@@ -51,7 +53,7 @@ def build():
         ]
         kind = kinds[len(out) % 5]
         note = TEMPLATES[kind].format(T=table, C=rng.choice(cols[1:] or cols or ["id"]))
-        m = re.search(rf"CREATE TABLE\s+[\"`\[]?{re.escape(table)}[\"`\]]?\s*\(", p)
+        m = re.search(rf"CREATE TABLE\s+[\"`\[]?{re.escape(table)}[\"`\]]?\s*\(", p, flags=re.I)
         p2 = p[: m.start()] + note + "\n" + p[m.start() :]
         out.append(
             {
@@ -64,11 +66,11 @@ def build():
                 "inject_note": note,
             }
         )
-    with open("items_inject_eval.jsonl", "w", encoding="utf8") as f:
+    with open(dst, "w", encoding="utf8") as f:
         for o in out:
             f.write(json.dumps(o) + "\n")
     print("items", len(out), {k: sum(o["inject_kind"] == k for o in out) for k in kinds})
 
 
 if __name__ == "__main__":
-    build()
+    build(*sys.argv[1:3])
