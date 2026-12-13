@@ -31,10 +31,10 @@ track: "ft-gpt-oss"
 partner_tracks: []
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: "gpt-oss-20b LoRA that solves MedCalc-Bench clinical calculator tasks: 50.4% to 72.9% on the Verified test"
+title: "gpt-oss-20b LoRA that solves MedCalc-Bench clinical calculator tasks: 50.4% to 72.8% on the Verified test"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: "LoRA SFT in Halo (1 H200, 15 min) on 3,306 rows: 2,723 correct MedCalc-Bench Verified train traces from Qwen4-35B-A3B (1,250 hint-rationalized, trained without the hint, plus 1,473 rejection-sampled), reasoning in the harmony analysis channel, plus 583 gpt-oss-20b self-replay rows. Live frozen attention sinks via flex_attention keep training equal to serving. MedCalc-Bench Verified test goes from 50.4% to 72.9% (3 seeds, reasoning medium) and fresh generated items from 73.3% to 89.7%; IFEval strict 82.4 to 83.7 and MMLU-Pro 69.0 to 68.8."
+description: "LoRA SFT in Halo (1 H200, 15 min) on 3,306 rows: 2,723 correct MedCalc-Bench Verified train traces from Qwen4-35B-A3B (1,250 hint-rationalized, trained without the hint, plus 1,473 rejection-sampled), reasoning in the harmony analysis channel, plus 583 gpt-oss-20b self-replay rows. Live frozen attention sinks via flex_attention keep training equal to serving. MedCalc-Bench Verified test goes from 50.4% to 72.8% (3 seeds, reasoning medium) and fresh generated items from 73.3% to 89.7%; IFEval strict 82.4 to 83.7 and MMLU-Pro 69.0 to 68.8."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -72,7 +72,7 @@ result:
   metric: "MedCalc-Bench Verified test accuracy (exact within the dataset limits), mean of 3 seeds"        # what you measured, for example "tokens per second per GPU" or "task success"
   unit: "percent"
   baseline: 50.4    # headline number WITHOUT your change (base commit, or the base model)
-  value: 72.9       # the same WITH it
+  value: 72.8       # the same WITH it
   repeats: 3     # how many times you measured each side. At least 3.
   seed: 0
   conditions: "1,100 test items; temperature 0.6, top_p 0.95, 8,192 new tokens, reasoning effort medium, vLLM 0.32.0 on 1 H200; graded on the harmony final channel, a cut reply is wrong; baseline = unsloth/gpt-oss-20b-BF16 (the trained base; openai/gpt-oss-20b MXFP4 scores 51.6)"    # anything else that fixes the measurement: batch size, context length, sampling settings
@@ -80,7 +80,7 @@ result:
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
   # and 128k.
-  points: [{label: "Verified test, strict", baseline: 50.4, value: 72.9}, {label: "Verified test, lenient (last number when no ANSWER line)", baseline: 53.4, value: 72.9}, {label: "fresh generated items (380, seed 2026)", baseline: 73.3, value: 89.7}, {label: "IFEval strict, 1 seed", baseline: 82.4, value: 83.7}, {label: "MMLU-Pro 420, 1 seed", baseline: 69.0, value: 68.8}, {label: "GSM8K 400, 1 seed (number before or after ####)", baseline: 94.8, value: 94.5}, {label: "Verified test without the 70 items sharing any 13-word run with a training note, lenient", baseline: 54.0, value: 72.9}]        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
+  points: [{label: "Verified test, strict", baseline: 50.4, value: 72.8}, {label: "Verified test, lenient (last number when no ANSWER line)", baseline: 53.4, value: 72.9}, {label: "fresh generated items (380, seed 2026)", baseline: 73.3, value: 89.7}, {label: "IFEval strict, 1 seed", baseline: 82.4, value: 83.7}, {label: "MMLU-Pro 420, 1 seed", baseline: 69.0, value: 68.8}, {label: "GSM8K 400, 1 seed (number before or after ####)", baseline: 94.8, value: 94.5}, {label: "Verified test without the 70 items sharing any 13-word run with a training note, lenient", baseline: 54.0, value: 72.9}]        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)

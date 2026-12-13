@@ -26,7 +26,7 @@ vLLM serves, and the harmony template trains both analysis and final. Recipe:
 ## Result
 
 MedCalc-Bench Verified test (1,100), mean of 3 seeds, reasoning medium, temperature 0.6, 8,192 new tokens, 1 H200:
-**50.4% -> 72.9%** (unsloth/gpt-oss-20b-BF16 base; openai/gpt-oss-20b MXFP4 scores 51.6). Training seed 0, one run.
+**50.4% -> 72.8%** (unsloth/gpt-oss-20b-BF16 base; openai/gpt-oss-20b MXFP4 scores 51.6). Training seed 0, one run.
 
 - Lenient base (last number when the reply has no `ANSWER:` line): 53.4 -> 72.9; paired 95% interval of the gain
   over items +19.5 [16.9, 22.0] (strict +22.4 [19.9, 24.9])
@@ -42,7 +42,7 @@ share at least one 13-word run with a training note. Without those 70 the gain i
 
 Per calculator (`compare.py`, `results/per_calculator_lenient.csv`): 22 of 55 calculators improve with an interval above
 zero, led by Delta Gap 8 -> 95 and Albumin Corrected Anion Gap 12 -> 93. Three get worse with an interval below zero:
-Glasgow Coma Score 65 -> 38, APACHE II and QTc Hodges 100 -> 87.
+Glasgow Coma Score 65 -> 38, APACHE II 7 -> 0 (base already near zero) and QTc Hodges 100 -> 87.
 
 ## How to reproduce
 
