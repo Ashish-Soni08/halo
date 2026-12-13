@@ -9,7 +9,7 @@ update this file in the same commit as the manifest, and state no number here th
 - Model: unsloth/Muse-Spark-Open-816B-A42B
 - Category (optimization tracks): tokenization
 - Reference row (optimization tracks): muse-spark-open-tokenization-cpu16
-- Best-use tracks: modal, firecrawl
+- Best-use tracks: modal
 - Team lead: @Ashish-Soni08
 - Branch of the public fork that holds the final code: opt-meta
 
