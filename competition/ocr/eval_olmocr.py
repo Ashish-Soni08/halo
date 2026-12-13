@@ -40,7 +40,7 @@ def main():
     ap.add_argument("--adapter"); ap.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
     ap.add_argument("--temperature", type=float, default=0.6); ap.add_argument("--effort", default="low")
     ap.add_argument("--limit", type=int, default=0, help="first N pages only (smoke test)")
-    ap.add_argument("--out", default="/tmp/olmocr-eval"); ap.add_argument("--revision", default="main")
+    ap.add_argument("--out", default="/tmp/olmocr-eval"); ap.add_argument("--revision", default="54a96a6fb6a2bd3b297e59869491db4d3625b711", help="olmOCR-bench revision")
     a = ap.parse_args()
     preflight()
     from huggingface_hub import snapshot_download
