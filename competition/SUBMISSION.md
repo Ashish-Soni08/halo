@@ -9,7 +9,7 @@ update this file in the same commit as the manifest, and state no number here th
 - Model: nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16
 - Category (optimization tracks): tokenization
 - Reference row (optimization tracks): nemotron-3.5-lightning-tokenization-cpu16
-- Best-use tracks: modal, firecrawl
+- Best-use tracks: modal
 - Team lead: @Ashish-Soni08
 - Branch of the public fork that holds the final code: opt-nemotron
 
