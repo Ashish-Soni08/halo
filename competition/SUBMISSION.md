@@ -28,11 +28,21 @@ vLLM serves, and the harmony template trains both analysis and final. Recipe:
 MedCalc-Bench Verified test (1,100), mean of 3 seeds, reasoning medium, temperature 0.6, 8,192 new tokens, 1 H200:
 **50.4% -> 72.9%** (unsloth/gpt-oss-20b-BF16 base; openai/gpt-oss-20b MXFP4 scores 51.6). Training seed 0, one run.
 
-- Lenient base (last number when the reply has no `ANSWER:` line): 53.4 -> 72.9
-- Fresh generated items (380, gen_fresh.py seed 2026): 73.3 -> 89.7
+- Lenient base (last number when the reply has no `ANSWER:` line): 53.4 -> 72.9; paired 95% interval of the gain
+  over items +19.5 [16.9, 22.0] (strict +22.4 [19.9, 24.9])
+- Fresh generated items (380, gen_fresh.py seed 2026): 73.3 -> 89.7, +16.5 [13.6, 19.6]
 - IFEval strict, 1 seed: 82.4 -> 83.7
 - MMLU-Pro (420), 1 seed: 69.0 -> 68.8
-- GSM8K (400), 1 seed: 77.2 -> 89.5
+- GSM8K (400), 1 seed: 94.8 -> 94.5. An earlier grader read only the number after `####`; base gpt-oss often writes
+  it before, so the first base figure (77.2) was a grading artifact.
+
+Overlap audit (`audit_contamination.py`, 2,723 training notes): no exact note match with test or fresh items. Two test
+items reuse a training patient note with a different question, as MedCalc asks several calculators of one note; 70
+share at least one 13-word run with a training note. Without those 70 the gain is +18.9 [16.4, 21.4].
+
+Per calculator (`compare.py`, `results/per_calculator_lenient.csv`): 22 of 55 calculators improve with an interval above
+zero, led by Delta Gap 8 -> 95 and Albumin Corrected Anion Gap 12 -> 93. Three get worse with an interval below zero:
+Glasgow Coma Score 65 -> 38, APACHE II and QTc Hodges 100 -> 87.
 
 ## How to reproduce
 
@@ -49,7 +59,8 @@ One H200, Halo vLLM image (vllm-0.32.0), about 10 minutes. `--model unsloth/gpt-
 ## Limits
 
 One training run and seed. About 3 points of the base deficit are replies with no `ANSWER:` line; against the
-lenient base the gain is +19.5. The model learns Qwen4's reading of the calculators, scoring conventions included.
+lenient base the gain is +19.5. The model learns Qwen4's reading of the calculators, scoring conventions included, and three calculators get worse
+(Glasgow Coma Score, APACHE II, QTc Hodges); each calculator has only 20 items.
 The general check is one seed. Reasoning effort low and high were not tested after training.
 
 ## Acknowledgment
