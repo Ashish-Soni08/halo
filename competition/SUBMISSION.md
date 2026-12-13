@@ -31,7 +31,8 @@ same (1.566M to 1.556M per seed; +5% on dev).
   headers_footers 53.6 to 59.0, long_tiny_text 84.1 to 84.5, multi_column 79.1 to 81.0, old_scans 44.9 to 45.8,
   tables 87.0 to 87.8. old_scans_math goes from 83.0 to 82.8.
 - Base Glimmer at high effort scores 77.07 (seed 0).
-- Held-out synthmix documents (200, none shared with training), 3 seeds: 68.66 to 76.89; base at high effort 77.55.
+- Held-out synthmix documents (200, none shared with training), 3 seeds, per-test pass rate rather than the bench's
+  category mean: 68.66 to 76.89; base at high effort 77.55.
 - IFEval strict prompt-level, low effort: 90.8 to 89.1.
 
 ## How to reproduce
