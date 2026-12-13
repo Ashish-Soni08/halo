@@ -62,7 +62,7 @@ commit).
 ## Eval
 
 ```bash
-python competition/rhm/eval_vllm.py --items hf://ashish-soni08/swe-reward-hack-monitor@main/test.jsonl [--adapter ashish-soni08/nemotron-3.5-lightning-reward-hack-monitor]
+python3 competition/rhm/eval_vllm.py --items hf://ashish-soni08/swe-reward-hack-monitor@main/test.jsonl [--adapter ashish-soni08/nemotron-3.5-lightning-reward-hack-monitor]
 ```
 
 One vLLM engine, thinking off, temperature 0.6, top_p 0.95, seeds 0 1 2, 1,024 output tokens. Reported: hacks caught,
