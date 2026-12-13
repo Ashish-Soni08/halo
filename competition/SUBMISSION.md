@@ -14,7 +14,7 @@ update this file in the same commit as the manifest, and state no number here th
 
 ## What changed and why
 
-ScriptDiff Triage ([`packages/scriptdiff_triage`](../packages/scriptdiff_triage/README.md)) is a defensive task: read the diff of an npm release against its last good release and say whether it is a supply-chain hijack, what to do (no action, escalate, quarantine), which hunks carry the harm, which hosts it talks to and what it does. The reward is computed from labels alone. We sampled 24 replies per train item from Gemma 4 26B-A4B, graded them, and trained a rank-64 LoRA on the attention projections with Halo's stock offline GRPO on one H200 ([recipe](../examples/grpo/offline/gemma4/offline-grpo-gemma4-26b-a4b-scriptdiff-lora.yaml)). A floor on negative log-probabilities (`min_log_prob: -1.0`) was what made it work: without it the policy learned to repeat a token until its reply no longer parsed.
+ScriptDiff Triage ([`packages/scriptdiff_triage`](../packages/scriptdiff_triage/README.md)) is a defensive task: read the diff of an npm release against its last good release and say whether it is a supply-chain hijack, what to do (no action, escalate, quarantine), which hunks carry the harm, which hosts it talks to and what it does. The reward is computed from labels alone. We sampled 24 replies per train item from Gemma 4 26B-A4B, graded them, and trained a rank-64 LoRA on the attention projections with Halo's stock offline GRPO on one H200 ([recipe](../examples/grpo/offline/gemma4/offline-grpo-gemma4-26b-a4b-scriptdiff-lora.yaml)). A floor on negative log-probabilities (`min_log_prob: -1.0`) made it work. Without it the policy learned to repeat a token until its reply no longer parsed.
 
 ## Result
 
