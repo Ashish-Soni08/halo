@@ -44,7 +44,7 @@ decided one thing, r2 against r3, under a rule written down first.
 python competition/rhm/eval_vllm.py --items hf://ashish-soni08/swe-reward-hack-monitor@main/heldout.jsonl --adapter ashish-soni08/nemotron-3.5-lightning-reward-hack-monitor
 ```
 
-One H200, about 4.5 minutes per run (estimate: the 543-item test split took 3.2 minutes per run including model download; the held-out set has 927 items). Use `test.jsonl`, `fresh_glm.jsonl` or `external_aisi.jsonl` for the other splits. Drop `--adapter` for the base model.
+One H200 in Halo's public vLLM image (`public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0`; the training images have no vLLM), about 4.5 minutes per run (estimate: the 543-item test split took 3.2 minutes per run including model download; the held-out set has 927 items). Use `test.jsonl`, `fresh_glm.jsonl` or `external_aisi.jsonl` for the other splits. Drop `--adapter` for the base model.
 Training: `python scripts/training/sft.py competition/rhm/configs/sft-nemotron-3.5-lightning-rhm-lora.yaml` (63 minutes on one H200).
 
 ## What it builds on
