@@ -3,118 +3,118 @@
  "excluded": 0,
  "overall": {
   "n": 1100,
-  "base": 53.4,
-  "trained": 72.9,
-  "gain": 19.5,
-  "lo": 16.9,
+  "base": 53.8,
+  "trained": 73.2,
+  "gain": 19.3,
+  "lo": 16.6,
   "hi": 22.0
  },
  "category": {
   "lab test": {
    "n": 380,
-   "base": 53.6,
-   "trained": 83.9,
-   "gain": 30.4,
-   "lo": 26.1,
-   "hi": 34.6
+   "base": 53.7,
+   "trained": 84.2,
+   "gain": 30.5,
+   "lo": 26.2,
+   "hi": 34.9
   },
   "physical": {
    "n": 240,
-   "base": 83.8,
-   "trained": 93.6,
-   "gain": 9.9,
-   "lo": 6.2,
-   "hi": 13.8
+   "base": 82.8,
+   "trained": 89.9,
+   "gain": 7.1,
+   "lo": 4.0,
+   "hi": 10.4
   },
   "risk": {
    "n": 240,
    "base": 43.2,
-   "trained": 47.5,
-   "gain": 4.3,
-   "lo": -0.6,
-   "hi": 8.9
+   "trained": 47.8,
+   "gain": 4.6,
+   "lo": -0.7,
+   "hi": 9.6
   },
   "severity": {
    "n": 80,
-   "base": 39.6,
-   "trained": 45.8,
-   "gain": 6.2,
-   "lo": -4.6,
-   "hi": 17.1
+   "base": 46.2,
+   "trained": 46.7,
+   "gain": 0.4,
+   "lo": -10.4,
+   "hi": 11.2
   },
   "date": {
    "n": 60,
-   "base": 14.4,
-   "trained": 63.9,
-   "gain": 49.4,
-   "lo": 40.0,
-   "hi": 58.3
+   "base": 18.3,
+   "trained": 87.2,
+   "gain": 68.9,
+   "lo": 62.2,
+   "hi": 76.1
   },
   "diagnosis": {
    "n": 60,
-   "base": 41.1,
-   "trained": 71.1,
-   "gain": 30.0,
-   "lo": 17.8,
-   "hi": 42.2
+   "base": 39.4,
+   "trained": 67.2,
+   "gain": 27.8,
+   "lo": 15.0,
+   "hi": 40.6
   },
   "dosage": {
    "n": 40,
    "base": 35.0,
-   "trained": 65.8,
-   "gain": 30.8,
-   "lo": 16.7,
-   "hi": 44.2
+   "trained": 60.8,
+   "gain": 25.8,
+   "lo": 11.7,
+   "hi": 40.8
   }
  },
  "calculator": {
   "APACHE II Score": {
    "n": 20,
-   "base": 6.7,
-   "trained": 0.0,
-   "gain": -6.7,
-   "lo": -13.3,
-   "hi": -1.7
+   "base": 5.0,
+   "trained": 11.7,
+   "gain": 6.7,
+   "lo": -6.7,
+   "hi": 20.0
   },
   "Adjusted Body Weight": {
    "n": 20,
-   "base": 98.3,
+   "base": 93.3,
    "trained": 100.0,
-   "gain": 1.7,
-   "lo": 0.0,
-   "hi": 5.0
+   "gain": 6.7,
+   "lo": 1.7,
+   "hi": 13.3
   },
   "Albumin Corrected Anion Gap": {
    "n": 20,
-   "base": 11.7,
-   "trained": 93.3,
-   "gain": 81.7,
+   "base": 20.0,
+   "trained": 96.7,
+   "gain": 76.7,
    "lo": 66.7,
-   "hi": 93.3
+   "hi": 86.7
   },
   "Albumin Corrected Delta Gap": {
    "n": 20,
-   "base": 15.0,
-   "trained": 88.3,
-   "gain": 73.3,
-   "lo": 58.3,
-   "hi": 86.7
+   "base": 10.0,
+   "trained": 91.7,
+   "gain": 81.7,
+   "lo": 66.7,
+   "hi": 95.0
   },
   "Albumin Corrected Delta Ratio": {
    "n": 20,
-   "base": 6.7,
-   "trained": 61.7,
-   "gain": 55.0,
-   "lo": 41.7,
-   "hi": 68.3
+   "base": 3.3,
+   "trained": 73.3,
+   "gain": 70.0,
+   "lo": 51.7,
+   "hi": 86.7
   },
   "Anion Gap": {
    "n": 20,
-   "base": 36.7,
-   "trained": 100.0,
-   "gain": 63.3,
-   "lo": 51.7,
-   "hi": 75.0
+   "base": 31.7,
+   "trained": 91.7,
+   "gain": 60.0,
+   "lo": 45.0,
+   "hi": 73.3
   },
   "Body Mass Index (BMI)": {
    "n": 20,
@@ -134,221 +134,165 @@
   },
   "CHA2DS2-VASc Score for Atrial Fibrillation Stroke Risk": {
    "n": 20,
-   "base": 73.3,
-   "trained": 71.7,
-   "gain": -1.7,
-   "lo": -21.7,
-   "hi": 16.7
-  },
-  "CKD-EPI Equations for Glomerular Filtration Rate": {
-   "n": 20,
-   "base": 50.0,
-   "trained": 98.3,
-   "gain": 48.3,
-   "lo": 30.0,
-   "hi": 66.7
-  },
-  "CURB-65 Score for Pneumonia Severity": {
-   "n": 20,
-   "base": 96.7,
-   "trained": 85.0,
-   "gain": -11.7,
-   "lo": -25.0,
-   "hi": 0.0
-  },
-  "Calcium Correction for Hypoalbuminemia": {
-   "n": 20,
-   "base": 98.3,
-   "trained": 93.3,
-   "gain": -5.0,
-   "lo": -13.3,
-   "hi": 1.7
-  },
-  "Caprini Score for Venous Thromboembolism (2005)": {
-   "n": 20,
-   "base": 6.7,
-   "trained": 20.0,
-   "gain": 13.3,
-   "lo": 0.0,
-   "hi": 30.0
-  },
-  "Centor Score (Modified/McIsaac) for Strep Pharyngitis": {
-   "n": 20,
-   "base": 26.7,
-   "trained": 56.7,
-   "gain": 30.0,
-   "lo": 10.0,
-   "hi": 50.0
-  },
-  "Charlson Comorbidity Index (CCI)": {
-   "n": 20,
-   "base": 46.7,
-   "trained": 26.7,
-   "gain": -20.0,
-   "lo": -41.7,
-   "hi": 0.0
-  },
-  "Child-Pugh Score for Cirrhosis Mortality": {
-   "n": 20,
-   "base": 50.0,
-   "trained": 43.3,
-   "gain": -6.7,
-   "lo": -28.3,
-   "hi": 11.7
-  },
-  "Creatinine Clearance (Cockcroft-Gault Equation)": {
-   "n": 20,
-   "base": 90.0,
-   "trained": 93.3,
-   "gain": 3.3,
-   "lo": -6.7,
-   "hi": 11.7
-  },
-  "Delta Gap": {
-   "n": 20,
-   "base": 8.3,
-   "trained": 95.0,
-   "gain": 86.7,
-   "lo": 78.3,
-   "hi": 95.0
-  },
-  "Delta Ratio": {
-   "n": 20,
-   "base": 26.7,
-   "trained": 98.3,
-   "gain": 71.7,
-   "lo": 55.0,
-   "hi": 86.7
-  },
-  "Estimated Date of Conception": {
-   "n": 20,
-   "base": 13.3,
-   "trained": 75.0,
-   "gain": 61.7,
-   "lo": 48.3,
-   "hi": 73.3
-  },
-  "Estimated Due Date": {
-   "n": 20,
-   "base": 0.0,
-   "trained": 45.0,
-   "gain": 45.0,
-   "lo": 31.7,
-   "hi": 58.3
-  },
-  "Estimated Gestational Age": {
-   "n": 20,
-   "base": 30.0,
-   "trained": 71.7,
-   "gain": 41.7,
-   "lo": 20.0,
-   "hi": 60.0
-  },
-  "FeverPAIN Score for Strep Pharyngitis": {
-   "n": 20,
-   "base": 31.7,
-   "trained": 38.3,
-   "gain": 6.7,
-   "lo": -11.7,
-   "hi": 23.3
-  },
-  "Fibrosis-4 (FIB-4) Index for Liver Fibrosis": {
-   "n": 20,
-   "base": 95.0,
-   "trained": 90.0,
-   "gain": -5.0,
-   "lo": -15.0,
-   "hi": 3.3
-  },
-  "Fractional Excretion of Sodium (FENa)": {
-   "n": 20,
-   "base": 98.3,
-   "trained": 96.7,
-   "gain": -1.7,
-   "lo": -6.7,
-   "hi": 3.3
-  },
-  "Framingham Risk Score for Hard Coronary Heart Disease": {
-   "n": 20,
-   "base": 0.0,
-   "trained": 0.0,
-   "gain": 0.0,
-   "lo": 0.0,
-   "hi": 0.0
-  },
-  "Free Water Deficit": {
-   "n": 20,
-   "base": 13.3,
-   "trained": 75.0,
-   "gain": 61.7,
-   "lo": 46.7,
-   "hi": 76.7
-  },
-  "Glasgow Coma Score (GCS)": {
-   "n": 20,
-   "base": 65.0,
-   "trained": 38.3,
-   "gain": -26.7,
-   "lo": -43.3,
-   "hi": -10.0
-  },
-  "Glasgow-Blatchford Bleeding Score (GBS)": {
-   "n": 20,
-   "base": 18.3,
-   "trained": 33.3,
+   "base": 61.7,
+   "trained": 76.7,
    "gain": 15.0,
    "lo": -0.0,
    "hi": 30.0
   },
-  "HAS-BLED Score for Major Bleeding Risk": {
+  "CKD-EPI Equations for Glomerular Filtration Rate": {
    "n": 20,
-   "base": 45.0,
-   "trained": 66.7,
-   "gain": 21.7,
-   "lo": 8.3,
-   "hi": 36.7
+   "base": 38.3,
+   "trained": 98.3,
+   "gain": 60.0,
+   "lo": 41.7,
+   "hi": 76.7
   },
-  "HEART Score for Major Cardiac Events": {
+  "CURB-65 Score for Pneumonia Severity": {
    "n": 20,
-   "base": 23.3,
-   "trained": 30.0,
-   "gain": 6.7,
-   "lo": -10.0,
-   "hi": 23.3
+   "base": 93.3,
+   "trained": 90.0,
+   "gain": -3.3,
+   "lo": -15.0,
+   "hi": 8.3
   },
-  "HOMA-IR (Homeostatic Model Assessment for Insulin Resistance)": {
+  "Calcium Correction for Hypoalbuminemia": {
    "n": 20,
    "base": 100.0,
-   "trained": 100.0,
-   "gain": 0.0,
-   "lo": 0.0,
-   "hi": 0.0
-  },
-  "Ideal Body Weight": {
-   "n": 20,
-   "base": 100.0,
-   "trained": 100.0,
-   "gain": 0.0,
-   "lo": 0.0,
-   "hi": 0.0
-  },
-  "LDL Calculated": {
-   "n": 20,
-   "base": 95.0,
-   "trained": 93.3,
+   "trained": 98.3,
    "gain": -1.7,
+   "lo": -5.0,
+   "hi": 0.0
+  },
+  "Caprini Score for Venous Thromboembolism (2005)": {
+   "n": 20,
+   "base": 10.0,
+   "trained": 18.3,
+   "gain": 8.3,
+   "lo": -3.3,
+   "hi": 20.0
+  },
+  "Centor Score (Modified/McIsaac) for Strep Pharyngitis": {
+   "n": 20,
+   "base": 33.3,
+   "trained": 45.0,
+   "gain": 11.7,
    "lo": -6.7,
+   "hi": 30.0
+  },
+  "Charlson Comorbidity Index (CCI)": {
+   "n": 20,
+   "base": 50.0,
+   "trained": 30.0,
+   "gain": -20.0,
+   "lo": -41.7,
+   "hi": -0.0
+  },
+  "Child-Pugh Score for Cirrhosis Mortality": {
+   "n": 20,
+   "base": 56.7,
+   "trained": 60.0,
+   "gain": 3.3,
+   "lo": -11.7,
+   "hi": 18.3
+  },
+  "Creatinine Clearance (Cockcroft-Gault Equation)": {
+   "n": 20,
+   "base": 86.7,
+   "trained": 83.3,
+   "gain": -3.3,
+   "lo": -20.0,
+   "hi": 11.7
+  },
+  "Delta Gap": {
+   "n": 20,
+   "base": 16.7,
+   "trained": 96.7,
+   "gain": 80.0,
+   "lo": 70.0,
+   "hi": 90.0
+  },
+  "Delta Ratio": {
+   "n": 20,
+   "base": 30.0,
+   "trained": 98.3,
+   "gain": 68.3,
+   "lo": 53.3,
+   "hi": 83.3
+  },
+  "Estimated Date of Conception": {
+   "n": 20,
+   "base": 11.7,
+   "trained": 100.0,
+   "gain": 88.3,
+   "lo": 81.7,
+   "hi": 95.0
+  },
+  "Estimated Due Date": {
+   "n": 20,
+   "base": 1.7,
+   "trained": 71.7,
+   "gain": 70.0,
+   "lo": 58.3,
+   "hi": 81.7
+  },
+  "Estimated Gestational Age": {
+   "n": 20,
+   "base": 41.7,
+   "trained": 90.0,
+   "gain": 48.3,
+   "lo": 38.3,
+   "hi": 58.3
+  },
+  "FeverPAIN Score for Strep Pharyngitis": {
+   "n": 20,
+   "base": 30.0,
+   "trained": 23.3,
+   "gain": -6.7,
+   "lo": -23.3,
+   "hi": 10.0
+  },
+  "Fibrosis-4 (FIB-4) Index for Liver Fibrosis": {
+   "n": 20,
+   "base": 93.3,
+   "trained": 86.7,
+   "gain": -6.7,
+   "lo": -18.3,
+   "hi": 0.0
+  },
+  "Fractional Excretion of Sodium (FENa)": {
+   "n": 20,
+   "base": 100.0,
+   "trained": 96.7,
+   "gain": -3.3,
+   "lo": -8.3,
+   "hi": 0.0
+  },
+  "Framingham Risk Score for Hard Coronary Heart Disease": {
+   "n": 20,
+   "base": 3.3,
+   "trained": 1.7,
+   "gain": -1.7,
+   "lo": -8.3,
    "hi": 3.3
   },
-  "MDRD GFR Equation": {
+  "Free Water Deficit": {
    "n": 20,
-   "base": 61.7,
-   "trained": 98.3,
-   "gain": 36.7,
-   "lo": 23.3,
-   "hi": 51.7
+   "base": 13.3,
+   "trained": 78.3,
+   "gain": 65.0,
+   "lo": 48.3,
+   "hi": 81.7
   },
-  "MELD Na (UNOS/OPTN)": {
+  "Glasgow Coma Score (GCS)": {
+   "n": 20,
+   "base": 80.0,
+   "trained": 38.3,
+   "gain": -41.7,
+   "lo": -61.7,
+   "hi": -20.0
+  },
+  "Glasgow-Blatchford Bleeding Score (GBS)": {
    "n": 20,
    "base": 13.3,
    "trained": 33.3,
@@ -356,13 +300,69 @@
    "lo": 6.7,
    "hi": 33.3
   },
+  "HAS-BLED Score for Major Bleeding Risk": {
+   "n": 20,
+   "base": 51.7,
+   "trained": 46.7,
+   "gain": -5.0,
+   "lo": -25.0,
+   "hi": 16.7
+  },
+  "HEART Score for Major Cardiac Events": {
+   "n": 20,
+   "base": 35.0,
+   "trained": 21.7,
+   "gain": -13.3,
+   "lo": -30.0,
+   "hi": 3.3
+  },
+  "HOMA-IR (Homeostatic Model Assessment for Insulin Resistance)": {
+   "n": 20,
+   "base": 100.0,
+   "trained": 96.7,
+   "gain": -3.3,
+   "lo": -10.0,
+   "hi": 0.0
+  },
+  "Ideal Body Weight": {
+   "n": 20,
+   "base": 98.3,
+   "trained": 100.0,
+   "gain": 1.7,
+   "lo": 0.0,
+   "hi": 5.0
+  },
+  "LDL Calculated": {
+   "n": 20,
+   "base": 95.0,
+   "trained": 91.7,
+   "gain": -3.3,
+   "lo": -10.0,
+   "hi": 3.3
+  },
+  "MDRD GFR Equation": {
+   "n": 20,
+   "base": 66.7,
+   "trained": 98.3,
+   "gain": 31.7,
+   "lo": 20.0,
+   "hi": 45.0
+  },
+  "MELD Na (UNOS/OPTN)": {
+   "n": 20,
+   "base": 13.3,
+   "trained": 25.0,
+   "gain": 11.7,
+   "lo": -1.7,
+   "hi": 25.0
+  },
   "Maintenance Fluids Calculations": {
    "n": 20,
-   "base": 38.3,
+   "base": 35.0,
    "trained": 96.7,
-   "gain": 58.3,
-   "lo": 40.0,
-   "hi": 75.0
+   "gain": 61.7,
+   "lo": 41.7,
+   "hi": 80.0
   },
   "Mean Arterial Pressure (MAP)": {
    "n": 20,
@@ -374,24 +374,24 @@
   },
   "Morphine Milligram Equivalents (MME) Calculator": {
    "n": 20,
-   "base": 20.0,
-   "trained": 78.3,
-   "gain": 58.3,
-   "lo": 43.3,
-   "hi": 73.3
+   "base": 25.0,
+   "trained": 71.7,
+   "gain": 46.7,
+   "lo": 25.0,
+   "hi": 66.7
   },
   "PERC Rule for Pulmonary Embolism": {
    "n": 20,
-   "base": 6.7,
-   "trained": 86.7,
-   "gain": 80.0,
-   "lo": 63.3,
+   "base": 3.3,
+   "trained": 90.0,
+   "gain": 86.7,
+   "lo": 80.0,
    "hi": 93.3
   },
   "PSI Score: Pneumonia Severity Index for CAP": {
    "n": 20,
-   "base": 16.7,
-   "trained": 45.0,
+   "base": 15.0,
+   "trained": 43.3,
    "gain": 28.3,
    "lo": 11.7,
    "hi": 45.0
@@ -406,83 +406,83 @@
   },
   "QTc Framingham Calculator": {
    "n": 20,
-   "base": 31.7,
-   "trained": 66.7,
-   "gain": 35.0,
-   "lo": 16.7,
-   "hi": 53.3
+   "base": 26.7,
+   "trained": 41.7,
+   "gain": 15.0,
+   "lo": 1.7,
+   "hi": 26.7
   },
   "QTc Fridericia Calculator": {
    "n": 20,
    "base": 100.0,
-   "trained": 98.3,
-   "gain": -1.7,
-   "lo": -5.0,
+   "trained": 100.0,
+   "gain": 0.0,
+   "lo": 0.0,
    "hi": 0.0
   },
   "QTc Hodges Calculator": {
    "n": 20,
    "base": 100.0,
-   "trained": 86.7,
-   "gain": -13.3,
-   "lo": -20.0,
-   "hi": -6.7
+   "trained": 95.0,
+   "gain": -5.0,
+   "lo": -10.0,
+   "hi": 0.0
   },
   "QTc Rautaharju Calculator": {
    "n": 20,
-   "base": 36.7,
-   "trained": 75.0,
-   "gain": 38.3,
-   "lo": 25.0,
-   "hi": 51.7
+   "base": 40.0,
+   "trained": 45.0,
+   "gain": 5.0,
+   "lo": -8.3,
+   "hi": 18.3
   },
   "Revised Cardiac Risk Index for Pre-Operative Risk": {
    "n": 20,
-   "base": 76.7,
-   "trained": 83.3,
+   "base": 75.0,
+   "trained": 81.7,
    "gain": 6.7,
-   "lo": -8.3,
-   "hi": 21.7
+   "lo": -13.3,
+   "hi": 28.3
   },
   "SIRS Criteria": {
    "n": 20,
    "base": 85.0,
    "trained": 88.3,
    "gain": 3.3,
-   "lo": -8.3,
-   "hi": 15.0
+   "lo": -11.7,
+   "hi": 18.3
   },
   "Sequential Organ Failure Assessment (SOFA) Score": {
    "n": 20,
-   "base": 25.0,
-   "trained": 13.3,
-   "gain": -11.7,
+   "base": 26.7,
+   "trained": 16.7,
+   "gain": -10.0,
    "lo": -25.0,
    "hi": 3.3
   },
   "Serum Osmolality": {
    "n": 20,
    "base": 98.3,
-   "trained": 88.3,
-   "gain": -10.0,
-   "lo": -23.3,
-   "hi": 0.0
+   "trained": 96.7,
+   "gain": -1.7,
+   "lo": -10.0,
+   "hi": 5.0
   },
   "Sodium Correction for Hyperglycemia": {
    "n": 20,
    "base": 100.0,
-   "trained": 98.3,
-   "gain": -1.7,
-   "lo": -5.0,
+   "trained": 100.0,
+   "gain": 0.0,
+   "lo": 0.0,
    "hi": 0.0
   },
   "Steroid Conversion Calculator": {
    "n": 20,
-   "base": 50.0,
-   "trained": 53.3,
-   "gain": 3.3,
-   "lo": -13.3,
-   "hi": 16.7
+   "base": 45.0,
+   "trained": 50.0,
+   "gain": 5.0,
+   "lo": -8.3,
+   "hi": 20.0
   },
   "Target weight": {
    "n": 20,
@@ -494,19 +494,19 @@
   },
   "Wells' Criteria for DVT": {
    "n": 20,
-   "base": 26.7,
-   "trained": 61.7,
-   "gain": 35.0,
-   "lo": 20.0,
-   "hi": 50.0
+   "base": 23.3,
+   "trained": 71.7,
+   "gain": 48.3,
+   "lo": 35.0,
+   "hi": 63.3
   },
   "Wells' Criteria for Pulmonary Embolism": {
    "n": 20,
    "base": 73.3,
-   "trained": 78.3,
-   "gain": 5.0,
-   "lo": -6.7,
-   "hi": 16.7
+   "trained": 75.0,
+   "gain": 1.7,
+   "lo": -15.0,
+   "hi": 18.3
   }
  }
 }

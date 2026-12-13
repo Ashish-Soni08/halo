@@ -63,3 +63,24 @@ general-skill drop of about 9 points; no training row has a tool call.
 instruction rows share one IFEval format sentence with IFEval items (the double angular brackets title constraint);
 no task text matches. GSM8K replay rows are all from GSM8K train, ARC rows from ARC-Challenge train. See
 `data_review.md` for the read of 100 random rows.
+
+## Tool-use retrain (sft2, the submitted checkpoint)
+
+sft1 lost BFCL tool use (simple 83.0 -> 74.0, live_simple 79.1 -> 69.8, no-call cases 20 -> 70), so the mix got 400
+tool-call self-replay rows (`gen_tool_replay.py`: 1,600 xLAM single-call prompts with no 13-word run shared with BFCL,
+answered by the base model; 1,252 calls matched xLAM's reference, 400 kept). `check_mix_render.py` checked that tool rows
+render a `to=functions.` call ending in `<|call|>` and that the other rows render as before. Trained by `retrain.sh`
+with its current defaults (3,706 rows, 227 steps, train loss 0.591), merged as ashish-soni08/gptoss-medcalc-sft2-tools-merged.
+
+| | base | sft1 | sft2 |
+|---|---|---|---|
+| Verified test strict / lenient (3 seeds) | 50.6 / 53.8 | 73.2 / 73.2 | 73.2 / 73.2 (73.9, 72.0, 73.6) |
+| fresh seed 2026 | 74.0 | 90.3 | 90.3 |
+| fresh seed 2027 / 2028, lenient | 75.8 / 76.8 | 89.3 / 88.8 | 91.8 / 91.1 |
+| BFCL v3 simple / live_simple | 83.0 / 79.1 | 74.0 / 69.8 | 86.3 / 79.8 |
+| GSM8K / IFEval strict / IFEval loose / MMLU-Pro | 94.8 / 82.4 / 84.8 / 69.0 | 94.8 / 83.9 / 87.6 / 68.8 | 95.0 / 82.6 / 86.0 / 69.8 |
+| harmful prompts refused | 99.0 | 99.0 | 99.0 |
+
+General rows are one seed, all three graded by `grade_general_oss.py` (sft1's manifest figures 94.5 and 83.7 came from
+the earlier grader). Paired gain of sft2 over base: strict +22.6 [20.0, 25.2], lenient +19.3 [16.6, 22.0], without the 70
+overlapping test items +18.6 [16.0, 21.3]. sft1's per-calculator tables are kept as `*_sft1.csv`.

@@ -1,9 +1,14 @@
 #!/usr/bin/env bash
 # Retrain the MedCalc gpt-oss-20b LoRA from scratch and merge it, in one command, on the public Halo Hopper image
-# (public.ecr.aws/whitecircle/halo:hopper-1.3.1), one H200, about 25 minutes. Run from anywhere in this checkout:
+# (public.ecr.aws/whitecircle/halo:hopper-1.3.1), one H200, about 27 minutes. Run from anywhere in this checkout:
 #
 #   bash packages/medcalc_gptoss/retrain.sh            # seed 0, the submitted run
 #   bash packages/medcalc_gptoss/retrain.sh 1 /data/r1  # another seed, another output folder
+#
+# The submitted checkpoint (gptoss-medcalc-sft2-tools-merged) was trained by this script with these defaults. The earlier
+# checkpoint without tool rows (gptoss-medcalc-sft1-merged) comes from DATA_FILE=data/train.jsonl
+# DATA_SHA256=e6e50eaec5233f32a0243c7586d7d23052916e92a36e082b41754f2a38e374c3
+# CONFIG=packages/medcalc_gptoss/configs/sft-gptoss-20b-medcalc-lora.yaml.
 #
 # It downloads the published training file (checked against its sha256), trains with this package's config and the
 # branch's harmony template, merges the adapter into the BF16 base and prints the eval command for the merged model.
@@ -12,9 +17,9 @@ set -euo pipefail
 SEED=${1:-0}
 OUT=${2:-/data/medcalc-retrain-s${SEED}}
 DATA_REPO=${DATA_REPO:-ashish-soni08/gptoss-medcalc-sft}
-DATA_FILE=${DATA_FILE:-data/train.jsonl}
-DATA_SHA256=${DATA_SHA256:-e6e50eaec5233f32a0243c7586d7d23052916e92a36e082b41754f2a38e374c3}
-CONFIG=${CONFIG:-packages/medcalc_gptoss/configs/sft-gptoss-20b-medcalc-lora.yaml}
+DATA_FILE=${DATA_FILE:-data/train_tools.jsonl}
+DATA_SHA256=${DATA_SHA256:-adf70e6473ca0a96d5f045ee8b172384ba1334df50e6589dd5fdab2f0ec6f260}
+CONFIG=${CONFIG:-packages/medcalc_gptoss/configs/sft-gptoss-20b-medcalc-tools-lora.yaml}
 
 cd "$(dirname "$0")/../.."
 grep -q segment_closer halo/data/completion_spans.py || { echo "this Halo lacks the harmony masking fix (segment_closer); use hopper-1.3.1 or later"; exit 3; }

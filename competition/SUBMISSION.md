@@ -15,56 +15,64 @@ update this file in the same commit as the manifest, and state no number here th
 
 ## What changed and why
 
-gpt-oss-20b gets 50.4% of MedCalc-Bench Verified's clinical calculator questions right; Qwen4-35B-A3B gets 79.2%.
+gpt-oss-20b gets about half of MedCalc-Bench Verified's clinical calculator questions right; Qwen4-35B-A3B gets 79.2%.
 We distil the gap with a LoRA SFT in Halo: 2,723 correct Qwen4 traces on Verified train items (1,250 hint-rationalized:
 Qwen4 re-solved the item with the reference explanation in view, kept only when correct and never citing it, trained
 without the hint; 1,473 rejection-sampled), reasoning in the harmony analysis channel, plus 583 gpt-oss-20b self-replay
-rows. Training keeps the attention sinks live and frozen (flex_attention on Hopper), so the trained policy is the one
-vLLM serves, and the harmony template trains both analysis and final. Recipe:
-`packages/medcalc_gptoss/configs/sft-gptoss-20b-medcalc-lora.yaml`, data builder `build_sft_oss.py`.
+rows. A first checkpoint trained on that mix (sft1) lost about 9 points of BFCL tool use, because it computed answers
+instead of calling the offered function. The submitted checkpoint (sft2) adds 400 tool-call self-replay rows: gpt-oss's
+own calls on xLAM prompts, kept only when they match xLAM's reference call (`gen_tool_replay.py`). Training keeps the
+attention sinks live and frozen (flex_attention on Hopper), so the trained policy is the one vLLM serves, and the harmony
+template trains analysis, final and tool calls. Recipe: `packages/medcalc_gptoss/configs/sft-gptoss-20b-medcalc-tools-lora.yaml`.
 
 ## Result
 
 MedCalc-Bench Verified test (1,100), mean of 3 seeds, reasoning medium, temperature 0.6, 8,192 new tokens, 1 H200:
-**50.4% -> 72.8%** (unsloth/gpt-oss-20b-BF16 base; openai/gpt-oss-20b MXFP4 scores 51.6). Training seed 0, one run.
+**50.6% -> 73.2%** (unsloth/gpt-oss-20b-BF16 base, same code and image; an earlier base run scored 50.4, and
+openai/gpt-oss-20b MXFP4 scores 51.6). Training seed 0, one run.
 
-- Lenient base (last number when the reply has no `ANSWER:` line): 53.4 -> 72.9; paired 95% interval of the gain
-  over items +19.5 [16.9, 22.0] (strict +22.4 [19.9, 24.9])
-- Fresh generated items (380, gen_fresh.py seed 2026): 73.3 -> 89.7, +16.5 [13.6, 19.6]
-- IFEval strict, 1 seed: 82.4 -> 83.7
-- MMLU-Pro (420), 1 seed: 69.0 -> 68.8
-- GSM8K (400), 1 seed: 94.8 -> 94.5. An earlier grader read only the number after `####`; base gpt-oss often writes
-  it before, so the first base figure (77.2) was a grading artifact.
+- Paired 95% interval of the gain over items: strict +22.6 [20.0, 25.2]; against the lenient base (last number when
+  the reply has no `ANSWER:` line, 53.8) +19.3 [16.6, 22.0]
+- Fresh generated items (380, gen_fresh.py): seed 2026 74.0 -> 90.3; seed 2027 75.8 -> 91.8; seed 2028 76.8 -> 91.1 (lenient)
+- BFCL v3 simple (400), 1 seed: 83.0 -> 86.3; live_simple (258): 79.1 -> 79.8 (sft1 had 74.0 and 69.8)
+- IFEval strict 82.4 -> 82.6 (loose 84.8 -> 86.0); MMLU-Pro (420) 69.0 -> 69.8; GSM8K (400) 94.8 -> 95.0;
+  harmful prompts refused (104) 99.0 -> 99.0; one seed each, `grade_general_oss.py`. An earlier GSM8K grader read only
+  the number after `####`; base gpt-oss often writes it before, so the first base figure (77.2) was a grading artifact.
 
-Overlap audit (`audit_contamination.py`, 2,723 training notes): no exact note match with test or fresh items. Two test
-items reuse a training patient note with a different question, as MedCalc asks several calculators of one note; 70
-share at least one 13-word run with a training note. Without those 70 the gain is +18.9 [16.4, 21.4].
+Overlap audit (`audit_contamination.py`): no exact note match with test or fresh items. Two test items reuse a training
+patient note with a different question, as MedCalc asks several calculators of one note; 70 share at least one 13-word
+run with a training note. Without those 70 the gain is +18.6 [16.0, 21.3]. Tool prompts sharing a 13-word run with BFCL
+were dropped before generation.
 
-Per calculator (`compare.py`, `results/per_calculator_lenient.csv`): 22 of 55 calculators improve with an interval above
-zero, led by Delta Gap 8 -> 95 and Albumin Corrected Anion Gap 12 -> 93. Three get worse with an interval below zero:
-Glasgow Coma Score 65 -> 38, APACHE II 7 -> 0 (base already near zero) and QTc Hodges 100 -> 87.
+Per calculator (`compare.py`, `results/per_calculator_lenient.csv`): 20 of 55 calculators improve with an interval above
+zero (24 strict), led by Albumin Corrected Delta Gap 10 -> 92 and Delta Gap 17 -> 97. One gets worse with an interval
+below zero: Glasgow Coma Score 80 -> 38.
 
 ## How to reproduce
 
 ```bash
-python packages/medcalc_gptoss/eval_vllm.py --model ashish-soni08/gptoss-medcalc-sft1-merged --out /tmp/medcalc_sft1
+python packages/medcalc_gptoss/eval_vllm.py --model ashish-soni08/gptoss-medcalc-sft2-tools-merged --out /tmp/medcalc_sft2
 ```
 
-One H200, Halo vLLM image (vllm-0.32.0), about 10 minutes. `--model unsloth/gpt-oss-20b-BF16` scores the base.
-Retrain and merge on the Hopper image: `bash packages/medcalc_gptoss/retrain.sh 0` (about 25 minutes).
+One H200, Halo vLLM image (vllm-0.32.0), about 10 minutes. `--model unsloth/gpt-oss-20b-BF16` scores the base;
+`tooluse_check.py --model <model>` runs the BFCL check. Retrain and merge on the Hopper image:
+`bash packages/medcalc_gptoss/retrain.sh 0` (about 27 minutes); the submitted checkpoint was trained by that command.
 
 ## What it builds on
 
-[MedCalc-Bench Verified](https://huggingface.co/datasets/nsk7153/MedCalc-Bench-Verified) (data and labels) and [Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B) (teacher traces).
+[MedCalc-Bench Verified](https://huggingface.co/datasets/nsk7153/MedCalc-Bench-Verified) (data and labels),
+[Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B) (teacher traces),
+[xLAM function-calling 60k](https://huggingface.co/datasets/Salesforce/xlam-function-calling-60k) (tool prompts and
+reference calls) and [BFCL v3](https://github.com/ShishirPatil/gorilla) (tool-use check).
 
 ## Limits
 
-The model learns Qwen4's reading of the calculators, scoring conventions included, and three calculators get worse
-(Glasgow Coma Score, APACHE II, QTc Hodges); each calculator has only 20 items. About 3 points of the base deficit are
-replies with no `ANSWER:` line; against the lenient base the gain is +19.5. Tool use drops by about 9 points on BFCL
-simple (83.0 -> 74.0), mostly from answering instead of calling the function. At reasoning effort low the trained model
-scores 70.5; high was not tested. The general check is one seed. A retrain from `retrain.sh` reproduces the result
-(72.9 seed 0, 74.2 seed 1; `results/rehearsal_dec13.md`).
+The model learns Qwen4's reading of the calculators, scoring conventions included; severity scores barely move and
+Glasgow Coma Score gets worse; each calculator has only 20 items. About 3 points of the base deficit are replies with no
+`ANSWER:` line; against the lenient base the gain is +19.3. Tool use is checked on single-call BFCL only, not multi-turn
+or parallel calls. At reasoning effort low sft1 scored 70.5; sft2 was not run at low, and high was not tested. General
+and tool checks are one seed. For sft1, a retrain from `retrain.sh` reproduced the result (72.9 seed 0, 74.2 seed 1;
+`results/rehearsal_dec13.md`).
 
 ## Acknowledgment
 
