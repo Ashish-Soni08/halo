@@ -1,14 +1,17 @@
 """Tool-use check: does MedCalc training keep gpt-oss-20b's function calling? Base vs trained, same serving setup.
 
 Scores the Berkeley Function-Calling Leaderboard v3 `simple` (400) and `live_simple` (258) sets: one user turn, one
-or a few offered functions, one expected call. The model is served by vLLM with gpt-oss's own tool parser and asked
-with the functions as OpenAI tools (tool_choice auto, reasoning medium, temperature 0.6, seed 0). A reply passes when it
+or a few offered functions, one expected call. The functions go in as OpenAI tools, which the model's chat template
+renders as gpt-oss's `functions` namespace (reasoning medium, temperature 0.6, seed 0). Halo's vLLM image serves gpt-oss
+through its chat template rather than vLLM's Harmony renderer, and vLLM's gpt-oss tool parser is a stub there, so the
+check asks with tool_choice none, keeps special tokens, and reads the call from the raw harmony text
+(`to=functions.NAME ... <|message|>{json}`). A reply passes when it
 makes exactly one call, to the expected function, with every required argument at one of the accepted values and no
 argument the answer key does not know. This is BFCL's AST check in short form, not its official scorer.
 
   python packages/medcalc_gptoss/tooluse_check.py --model unsloth/gpt-oss-20b-BF16 --out /tmp/tool_base
 """
-import argparse, asyncio, atexit, json, os, socket, subprocess, sys, time, urllib.request
+import argparse, asyncio, atexit, json, os, re, socket, subprocess, sys, time, urllib.request
 
 ap = argparse.ArgumentParser()
 ap.add_argument('--model', required=True)
@@ -75,8 +78,7 @@ def free_port():
 
 port = free_port(); url = f'http://localhost:{port}'
 srv = subprocess.Popen(['vllm', 'serve', a.model, '--served-model-name', 'm', '--max-model-len', '32768', '--port', str(port),
-                        '--gpu-memory-utilization', '0.90', '--max-num-seqs', '256', '--tool-call-parser', 'openai',
-                        '--enable-auto-tool-choice'], stdout=open(os.path.join(a.out, 'vllm.log'), 'w'), stderr=subprocess.STDOUT)
+                        '--gpu-memory-utilization', '0.90', '--max-num-seqs', '256'], stdout=open(os.path.join(a.out, 'vllm.log'), 'w'), stderr=subprocess.STDOUT)
 
 
 def stop():
@@ -98,25 +100,29 @@ if served != [a.model]: sys.exit(f'port {port} serves {served}, not {a.model}')
 
 from openai import AsyncOpenAI  # noqa: E402
 
+CALL = re.compile(r'to=functions\.([\w.\-]+)[^{]*?<\|message\|>')
+
 
 async def one(cli, sem, x):
     tools = [{'type': 'function', 'function': {'name': f['name'], 'description': f.get('description', ''), 'parameters': schema(f['parameters'])}} for f in x['function']]
     async with sem:
         for attempt in range(3):
             try:
-                r = await cli.chat.completions.create(model='m', messages=x['question'][0], tools=tools, tool_choice='auto', max_tokens=4096,
-                                                      temperature=0.6, top_p=0.95, seed=0, extra_body={'reasoning_effort': a.effort})
+                r = await cli.chat.completions.create(model='m', messages=x['question'][0], tools=tools, tool_choice='none', max_tokens=4096,
+                                                      temperature=0.6, top_p=0.95, seed=0, extra_body={'reasoning_effort': a.effort, 'skip_special_tokens': False})
                 break
             except Exception as e:
                 err = f'{type(e).__name__}: {str(e)[:300]}'; await asyncio.sleep(5 * (attempt + 1))
         else:
             return {'id': x['id'], 'pass': False, 'error': err}
-    m = r.choices[0].message
+    text = r.choices[0].message.content or ''
     calls = []
-    for c in m.tool_calls or []:
-        try: calls.append((c.function.name, json.loads(c.function.arguments or '{}')))
-        except json.JSONDecodeError: calls.append((c.function.name, None))
-    return {'id': x['id'], 'pass': passes(calls, x['answer']), 'calls': calls, 'finish': r.choices[0].finish_reason,
+    for mt in CALL.finditer(text):
+        body = text[mt.end():]
+        try: args, _ = json.JSONDecoder().raw_decode(body.lstrip())
+        except json.JSONDecodeError: args = None
+        calls.append((mt.group(1), args))
+    return {'id': x['id'], 'pass': passes(calls, x['answer']), 'calls': calls, 'finish': r.choices[0].finish_reason, 'text': text[-600:],
             'completion_tokens': r.usage.completion_tokens}
 
 
