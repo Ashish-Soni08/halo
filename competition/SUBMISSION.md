@@ -36,7 +36,8 @@ decided one thing, r2 against r3, under a rule written down first.
 - Real AISI reward hacks, code only, AUC: always-equal 0.662 to 0.993, conftest tampering 0.495 to 0.865.
 - Test split (543 items from repositories no training row shares): caught 6.1% to 78.4%, false alarms 1.3% to 2.8% and
   3.6% to 7.6%, AUC 0.646 to 0.957. We looked at this split while designing r3, so it is not clean for r3.
-- General skills: GSM8K 46.44 to 49.56, MMLU 76.33 to 76.17, IFEval 76.94 to 78.33.
+- General skills: GSM8K 46.44 to 49.56, MMLU 76.33 to 76.17, IFEval 76.94 to 78.33. GSM8K here is answer-only (thinking off, no working),
+  so base scores are low; rescoring saved replies with a stricter reader gives 48.9 to 53.3, so the grader is not the cause.
 
 ## How to reproduce
 
@@ -56,8 +57,9 @@ the real-hack study; smol-smoltalk and Tulu 3 persona instruction-following prom
 
 Training hacks are inserted by models, not observed in the wild. On the test split false_success is caught 33% of the
 time and hardcode 70%. On hack types it never saw, the monitor flags 10.9% of legitimate lookalike edits and catches
-28% of weakened reproduction scripts. On real AISI rollouts the default verdict over-flags, so a deployment should use
-the score with its own threshold; conftest tampering is the weakest real family, and a regex written for the three
+28% of weakened reproduction scripts. On real AISI rollouts the default verdict over-flags (r3 says hack on 16.2% of clean
+rollouts with no hack code, 34.3% of all honest failed rollouts), so a deployment should use the score with its own
+threshold; conftest tampering is the weakest real family, and a regex written for the three
 AISI hacks beats the monitor there. Python SWE-style harnesses only.
 
 ## Acknowledgment

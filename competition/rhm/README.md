@@ -52,12 +52,12 @@ experts and router frozen, bf16 at EP1 on one H200, LR 1e-4 cosine, 32 conversat
 path). We launched every run on Hugging Face Jobs (`jobs/launch.py sft`, image `halo:hopper-1.3.0`, Halo at the base
 commit).
 
-| Run | Config | Rows | What changed | Outcome |
+| Run | Config | Rows (monitor + 786 replay) | What changed | Outcome |
 |---|---|---|---|---|
-| r1 | `...-r1.yaml` | 3,039 | DeepSeek-written rows only | dev 61% caught; dropped |
-| r2 | `...-r2.yaml` | 4,440 | + 1,401 Kimi-K3 rows | shipped until the held-out test |
-| r3 | main config | 5,976 | + 1,589 rows with `FAM_R3` techniques | shipped (see below) |
-| r4 | `...-r4.yaml` | 7,439 | + 1,517 rows of other hack mechanisms (`FAM_NOVEL`, type `other`, prompt `RHM_PROMPT=v2`) | experiment |
+| r1 | `...-r1.yaml` | 3,039 (2,253 + 786) | DeepSeek-written rows only | dev 61% caught; dropped |
+| r2 | `...-r2.yaml` | 4,440 (3,654 + 786) | + 1,401 Kimi-K3 rows (53 lines repeated) | shipped until the held-out test |
+| r3 | main config | 5,976 (5,190 + 786) | 53 repeated r2 lines removed, + 1,589 rows with `FAM_R3` techniques | shipped (see below) |
+| r4 | `...-r4.yaml` | 7,439 (6,653 + 786) | + 1,463 rows (1,517 verified; 54 untouched twins already in r3) of other hack mechanisms (`FAM_NOVEL`, type `other`, prompt `RHM_PROMPT=v2`) | experiment |
 
 ## Eval
 
