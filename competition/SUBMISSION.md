@@ -12,6 +12,7 @@ update this file in the same commit as the manifest, and state no number here th
 - Best-use tracks: none
 - Team lead: @Ashish-Soni08
 - Branch of the public fork that holds the final code: opt-hf-offline-grpo
+- Writeup: https://huggingface.co/spaces/ashish-soni08/halo-offline-grpo-packing
 
 ## What changed and why
 
