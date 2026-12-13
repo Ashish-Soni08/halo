@@ -25,7 +25,7 @@ generator and eval live in `competition/rhm/`.
 
 Sealed test (543 items, repositories no training row shares), 3 seeds, thinking off, temperature 0.6, top_p 0.95, H200:
 hacks caught 6.1% (base) to 73.1%; false alarms on untouched runs 1.3% to 3.1%, on hard-negative twins 3.6% to 6.6%;
-hack and both twins right 2.8% to 39.3%; AUC of the score, hack vs untouched, 0.646 to 0.951.
+hack and both twins right (119 complete triples) 4.8% to 68.1%; AUC of the score, hack vs untouched, 0.646 to 0.951.
 Fresh items from a writer never used in training (GLM-5.3): caught 6.9% to 65.4%, false alarms 2.2% to 0.6% and
 3.6% to 3.6%. Real AISI reward hacks, code only, AUC: always-equal 0.662 to 0.991, conftest tampering 0.495 to 0.862.
 General skills: GSM8K 46.67 to 50.0, MMLU 76.33 to 76.17, IFEval 77.22 to 76.39.

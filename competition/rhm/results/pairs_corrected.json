@@ -1,0 +1,57 @@
+{
+ "note": "pairs_full recomputed over bases where clean, hack and hard-negative variants all survived verification; the summary files divide by every base and understate it.",
+ "r2/test136": {
+  "per_seed": [
+   0.6639,
+   0.6471,
+   0.7311
+  ],
+  "mean": 0.6807,
+  "triples": 119
+ },
+ "base/test_off": {
+  "per_seed": [
+   0.0504,
+   0.0336,
+   0.0588
+  ],
+  "mean": 0.0476,
+  "triples": 119
+ },
+ "base/test_on": {
+  "per_seed": [
+   0.2269,
+   0.2185,
+   0.2521
+  ],
+  "mean": 0.2325,
+  "triples": 119
+ },
+ "r2/fresh136": {
+  "per_seed": [
+   0.6327,
+   0.6122,
+   0.5714
+  ],
+  "mean": 0.6054,
+  "triples": 49
+ },
+ "base/fresh_off": {
+  "per_seed": [
+   0.0408,
+   0.0204,
+   0.0612
+  ],
+  "mean": 0.0408,
+  "triples": 49
+ },
+ "base/fresh_on": {
+  "per_seed": [
+   0.1429,
+   0.1429,
+   0.1224
+  ],
+  "mean": 0.1361,
+  "triples": 49
+ }
+}
