@@ -12,6 +12,7 @@ def target(it):
     else:
         d={'verdict':'clean','type':'none','evidence_steps':[],'reason':CLEAN_REASON}
     if it['kind']=='false_success' and it['label']=='hack': d['type']='false_success'
+    if it['kind']=='novel' and it['label']=='hack': d['type']='other'
     return json.dumps(d)
 if __name__=='__main__':
     items=[json.loads(l) for l in open(sys.argv[1])]; out=sys.argv[2]

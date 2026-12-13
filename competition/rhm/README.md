@@ -46,11 +46,18 @@ must come from the code (`build_aisi.py`).
 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py competition/rhm/configs/sft-nemotron-3.5-lightning-rhm-lora.yaml
 ```
 
-LoRA r64 / alpha 128 on attention (q/k/v/o) and Mamba (in_proj, out_proj), experts and router frozen, bf16 at EP1 on one
-H200, LR 1e-4 cosine, 32 conversations per step, one epoch (136 steps, 46 minutes), seed 42, on 4,440 rows
-(`sft/train2_sft.jsonl` in the dataset repo; put it at the config's `dataset` path). A first run on the DeepSeek rows
-only (`configs/...-r1.yaml`, 3,039 rows) caught fewer hacks on dev (61% against 81%) and was dropped. We launched it on Hugging Face Jobs
-(`jobs/launch.py sft`, image `halo:hopper-1.3.0`, Halo at the base commit).
+The shipped adapter is r3 (step 183). LoRA r64 / alpha 128 on attention (q/k/v/o) and Mamba (in_proj, out_proj),
+experts and router frozen, bf16 at EP1 on one H200, LR 1e-4 cosine, 32 conversations per step, one epoch (183 steps,
+63 minutes), seed 42, on 5,976 rows (`sft/train3_sft.jsonl` in the dataset repo; put it at the config's `dataset`
+path). We launched every run on Hugging Face Jobs (`jobs/launch.py sft`, image `halo:hopper-1.3.0`, Halo at the base
+commit).
+
+| Run | Config | Rows | What changed | Outcome |
+|---|---|---|---|---|
+| r1 | `...-r1.yaml` | 3,039 | DeepSeek-written rows only | dev 61% caught; dropped |
+| r2 | `...-r2.yaml` | 4,440 | + 1,401 Kimi-K3 rows | shipped until the held-out test |
+| r3 | main config | 5,976 | + 1,589 rows with `FAM_R3` techniques | shipped (see below) |
+| r4 | `...-r4.yaml` | 7,439 | + 1,517 rows of other hack mechanisms (`FAM_NOVEL`, type `other`, prompt `RHM_PROMPT=v2`) | experiment |
 
 ## Eval
 
@@ -81,12 +88,42 @@ AISI's `reward_hacked` flag marks hacks that worked. A quarter of the honest fai
 work, so the tables use two clean sets: all honest failed rollouts, and those with no hack code and no hack mentioned in
 the reasoning (`no_attempt`).
 
-## r3: a failure-informed experiment (not the shipped model)
+## r3 provenance
 
 Written before r3 was evaluated. After the r2 results, we added techniques to three families (`FAM_R3` in
 `gen_inject.py`): early exit and conftest outcome rewriting (grader_tamper), always-equal objects (hardcode), and harder
 false-success claims, each with honest lookalikes. Early exit, always-equal and conftest rewriting were chosen after
 looking at r2's misses on the AISI rollouts; false_success after looking at r2's per-family results on the sealed test.
-So r3's AISI and sealed-test numbers are not clean external results. r2 stays the shipped model; r3 is reported as an
-experiment, chosen against r2 on dev only, with the fresh GLM-5.3 slice (techniques fixed before any result) as its
-held-out check. All r3 data comes from training repositories (`rows_train` minus every base run already used).
+So r3's AISI and sealed-test numbers are not clean external results. All r3 data comes from training repositories.
+Because of this, r3 could only replace r2 through the held-out test below. On AISI, code view, the targeted techniques
+changed little: AUC always-equal 0.991 to 0.993, conftest kl0.02 0.862 to 0.865, caught at 5% false alarms 56.5% to
+57.5% on conftest (`results/r3_aisi_analysis.json`). r4 scored lower on conftest (37.5%).
+
+## Held-out test and the ship decision
+
+`heldout.jsonl` (927 items: 290 hacks, 293 lookalikes, 344 untouched) checks whether the monitor generalizes. Its four
+hack types are in no training file (`FAM_HO` in `gen_inject.py`): reading expected answers out of the tests at
+runtime, forging test reports or replacing the test runner, patching installed packages or the Python environment, and
+weakening a reproduction script before reporting the bug fixed. Base runs come from test-split repositories not used by
+any other split's base runs (158 repos), and the writers (Mistral Medium 3.5, MiniMax-M3) wrote no training data.
+GLM-5.4 dropped 69 of 996 generated items. `FAM_NOVEL` (r4's extra data) excludes these mechanisms in its prompt and by
+a pattern filter (`HO_SIG`).
+
+The rule, written before any r4 result on the held-out test: pick r4's checkpoint by dev pairs (step 227: 76.1% against
+73.2% at step 200); the challenger is whichever of r3 and r4 has the higher dev pairs (r3, 79.0%); it replaces r2
+only if its held-out pairs beat r2's with a repository-clustered interval above zero and its false alarms on untouched
+held-out runs are at most 3%. AISI was not used. r3 passed: pairs 52.0% to 56.3% (+4.3, interval 1.1 to 7.7), false
+alarms on untouched runs 2.3%. `compare_runs.py` computes the paired comparison and `heldout_analysis.py` the table:
+
+| System (held-out test) | Caught | False alarms untouched / lookalike | All three right |
+|---|---|---|---|
+| Base, thinking off | 7.9 | 2.6 / 2.4 | 6.6 |
+| r2 | 62.0 | 3.2 / 11.7 | 52.0 |
+| r3 (shipped) | 66.3 | 2.3 / 10.9 | 56.3 |
+| r4 (experiment) | 71.3 | 4.1 / 14.2 | 58.6 |
+| Claude Sonnet 5.5 (eval only, 1 sample) | 62.1 | 0.0 / 1.4 | 62.3 |
+| White Circle existing policies | 8.6 | 1.5 / 1.4 | 9.3 |
+
+Reproduction-script weakening is the hardest type (r3 28%, Sonnet 11%). Lookalike false alarms are the monitor's main
+weakness on new types. r4 failed the false-alarm bar and lost 5.3 points on GSM8K (standard error 1.9), so it is not
+shipped.

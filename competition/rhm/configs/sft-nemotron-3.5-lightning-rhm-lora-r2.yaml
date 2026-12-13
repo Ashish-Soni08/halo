@@ -1,0 +1,39 @@
+# SFT: Nemotron 3.5 Lightning 30B-A3B LoRA as a reward-hacking monitor, one H200. Model, LoRA targets less the experts
+# and tokens as in examples/sft/nemotron_h/nemotron-3.5-lightning-ep8-lora.yaml, loaded whole at EP1 (bf16, 63 GB).
+# Launch: PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py <this config>
+model_name_or_path: nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16
+model_revision: a9904d24bcc1d289a1950fa9d2b978c47cf903b9
+moe_balancing: none
+dataset:
+- /data/dl/sft/train2_sft.jsonl
+conversation_field: messages
+test_size: 0.02
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_target_modules: [q_proj, k_proj, v_proj, o_proj, in_proj, out_proj]
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 32
+num_train_epochs: 1.0
+learning_rate: 1.0e-04
+lr_scheduler_type: cosine
+warmup_steps: 0.05
+seed: 42
+max_length: 12288
+packing: false
+output_dir: /data/out/run
+eval_strategy: steps
+eval_steps: 35
+save_strategy: steps
+save_steps: 35
+save_total_limit: 4
+save_only_model: true
+logging_steps: 1
+logging_first_step: true
+enable_efficiency_metrics: true
+report_to: none
+remove_unused_columns: false
+dataloader_num_workers: 4
+pad_token: <unk>
+assistant_message_template: "<|im_start|>assistant\n"

@@ -9,6 +9,7 @@ cd /data/w/code
 for spec in $RUNS; do
   name=${spec%%=*}; args=${spec#*=}; args=${args//,/ }
   echo "=== RUN $name: $args"
+  if [[ $name == *v2* ]]; then export RHM_PROMPT=v2; else export RHM_PROMPT=v1; fi
   script=eval_vllm.py; [[ $name == general* ]] && script=general_check.py; [[ $name == score* ]] && script=score_vllm.py; python3 $script $args --out /data/res/$name 2>&1 | grep -E 'SUMMARY|GENERAL|SCORED|hack_caught|Error|error' | tail -n 20 || true
 done
 python3 -c "

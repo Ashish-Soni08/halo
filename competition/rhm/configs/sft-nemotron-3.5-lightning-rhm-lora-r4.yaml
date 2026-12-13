@@ -5,7 +5,7 @@ model_name_or_path: nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16
 model_revision: a9904d24bcc1d289a1950fa9d2b978c47cf903b9
 moe_balancing: none
 dataset:
-- /data/dl/sft/train3_sft.jsonl
+- /data/dl/sft/train4_sft.jsonl
 conversation_field: messages
 test_size: 0.02
 use_peft: true
