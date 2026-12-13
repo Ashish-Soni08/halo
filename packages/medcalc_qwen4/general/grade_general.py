@@ -1,7 +1,7 @@
 """Grade gen_general_eval.jsonl replies. Run with the ifeval venv; IFE_DIR points at lm-eval's ifeval modules.
 Usage: grade_general.py general_eval.jsonl gen_general_eval.jsonl [more gen files...]"""
 import ast, json, os, re, sys
-sys.path.insert(0, os.environ.get('IFE_DIR', '/tmp/claude-0/ifev/ife'))
+sys.path.insert(0, os.environ.get('IFE_DIR', 'ifeval'))
 try:
     import utils as ife
 except ImportError:
