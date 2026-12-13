@@ -30,9 +30,19 @@ skip = set(json.load(open(a.exclude))) if a.exclude else set()
 
 
 def item_means(d):
-    acc = defaultdict(list)
+    """Mean over seeds per item. Refuses a run with a missing, duplicate or extra (item, seed) pair."""
+    acc, seen = defaultdict(list), set()
     for line in open(os.path.join(d, 'test.jsonl')):
-        x = json.loads(line); acc[x['id']].append(float(x[a.metric]))
+        x = json.loads(line)
+        key = (x['id'], x['seed'])
+        if key in seen:
+            sys.exit(f'{d}: duplicate item-seed pair {key}')
+        seen.add(key); acc[x['id']].append(float(x[a.metric]))
+    seeds = sorted({s for _, s in seen})
+    missing = [(k, s) for k in rows for s in seeds if (k, s) not in seen]
+    extra = sorted({k for k, _ in seen} - set(rows))
+    if missing or extra:
+        sys.exit(f'{d}: {len(missing)} missing item-seed pairs (first {missing[:3]}), {len(extra)} unknown ids')
     return {k: st.fmean(v) for k, v in acc.items()}
 
 
@@ -48,7 +58,7 @@ def paired(ids):
             'gain': r1(st.fmean(d)), 'lo': r1(bs[int(0.025 * a.draws)]), 'hi': r1(bs[int(0.975 * a.draws)])}
 
 
-ids = sorted(k for k in rows if k not in skip and k in b and k in t)
+ids = sorted(k for k in rows if k not in skip)
 groups = {'category': defaultdict(list), 'calculator': defaultdict(list)}
 for k in ids:
     for g in groups: groups[g][rows[k][g]].append(k)
