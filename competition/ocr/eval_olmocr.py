@@ -5,8 +5,9 @@ with olmOCR's v3 prompt through Halo's Glimmer template (reasoning effort low), 
 olmocr.bench's tests. Prints overall (mean of the 7 per-category pass rates, one per bench JSONL; per_test is also reported) per seed,
 their mean and stdev, and per-category scores.
 
-Needs: vllm (the public halo:vllm-0.32.0 image), pip install "olmocr[bench]" pypdfium2 "playwright==1.63.0" and
-`playwright install chromium` (math tests render with KaTeX in a browser).
+Needs: vllm (the public halo:vllm-0.32.0 image), pip install --ignore-installed blinker (the image's Debian blinker
+blocks pip), pip install "olmocr[bench]" pypdfium2 "playwright==1.63.0" and `playwright install chromium` (math tests
+render with KaTeX in a browser).
 """
 import argparse, glob, json, os, statistics, subprocess, sys
 from pathlib import Path
