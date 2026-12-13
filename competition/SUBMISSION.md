@@ -68,7 +68,9 @@ One H200, Halo vLLM image (vllm-0.32.0), about 10 minutes. `--model unsloth/gpt-
 [MedCalc-Bench Verified](https://huggingface.co/datasets/nsk7153/MedCalc-Bench-Verified) (data and labels),
 [Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B) (teacher traces),
 [xLAM function-calling 60k](https://huggingface.co/datasets/Salesforce/xlam-function-calling-60k) (tool prompts and
-reference calls) and [BFCL v3](https://github.com/ShishirPatil/gorilla) (tool-use check).
+reference calls) and [BFCL v3](https://github.com/ShishirPatil/gorilla) (tool-use check). Dataset revisions are pinned
+in the code: training set `0d9d7011`, MedCalc-Bench Verified `58fc3de5`, xLAM `26d14ebf`, BFCL `61fc0608` (full
+hashes in the manifest notes).
 
 ## Limits
 

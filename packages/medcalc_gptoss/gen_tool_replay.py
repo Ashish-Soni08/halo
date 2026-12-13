@@ -46,7 +46,7 @@ def to_schema(tool):
 def bfcl_grams():
     g = set()
     for name in ('simple', 'live_simple'):
-        for l in open(hf_hub_download('gorilla-llm/Berkeley-Function-Calling-Leaderboard', f'BFCL_v3_{name}.json', repo_type='dataset')):
+        for l in open(hf_hub_download('gorilla-llm/Berkeley-Function-Calling-Leaderboard', f'BFCL_v3_{name}.json', repo_type='dataset', revision='61fc0608cfd831fcfbbaa676ebdfef0ed963eeda')):
             w = words(json.loads(l)['question'][0][0]['content'])
             g.update(' '.join(w[j:j + 13]) for j in range(len(w) - 12))
     return g
@@ -64,7 +64,7 @@ def same(v, ok):
     return v == ok
 
 
-items = json.load(open(hf_hub_download('Salesforce/xlam-function-calling-60k', 'xlam_function_calling_60k.json', repo_type='dataset'), encoding='utf-8'))
+items = json.load(open(hf_hub_download('Salesforce/xlam-function-calling-60k', 'xlam_function_calling_60k.json', repo_type='dataset', revision='26d14ebfe18b1f7b524bd39b404b50af5dc97866'), encoding='utf-8'))
 grams = bfcl_grams()
 pool = []
 for x in items:

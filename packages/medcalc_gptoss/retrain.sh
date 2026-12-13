@@ -18,6 +18,7 @@ SEED=${1:-0}
 OUT=${2:-/data/medcalc-retrain-s${SEED}}
 DATA_REPO=${DATA_REPO:-ashish-soni08/gptoss-medcalc-sft}
 DATA_FILE=${DATA_FILE:-data/train_tools.jsonl}
+DATA_REVISION=${DATA_REVISION:-0d9d7011ca92383e7162c7ca2c6b283ac2d74fd5}  # pinned dataset commit; set main with another DATA_REPO
 DATA_SHA256=${DATA_SHA256:-adf70e6473ca0a96d5f045ee8b172384ba1334df50e6589dd5fdab2f0ec6f260}
 CONFIG=${CONFIG:-packages/medcalc_gptoss/configs/sft-gptoss-20b-medcalc-tools-lora.yaml}
 
@@ -25,11 +26,11 @@ cd "$(dirname "$0")/../.."
 grep -q segment_closer halo/data/completion_spans.py || { echo "this Halo lacks the harmony masking fix (segment_closer); use hopper-1.3.1 or later"; exit 3; }
 mkdir -p /data/sft "$OUT"
 
-python - "$DATA_REPO" "$DATA_SHA256" "$DATA_FILE" <<'EOF'
+python - "$DATA_REPO" "$DATA_SHA256" "$DATA_FILE" "$DATA_REVISION" <<'EOF'
 import hashlib, shutil, sys
 from huggingface_hub import hf_hub_download
-repo, want, name = sys.argv[1:4]
-p = hf_hub_download(repo, name, repo_type='dataset')
+repo, want, name, rev = sys.argv[1:5]
+p = hf_hub_download(repo, name, repo_type='dataset', revision=rev)
 got = hashlib.sha256(open(p, 'rb').read()).hexdigest()
 if got != want:
     sys.exit(f'training file sha256 {got} is not the submitted {want}')

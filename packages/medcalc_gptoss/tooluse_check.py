@@ -24,6 +24,7 @@ os.makedirs(a.out, exist_ok=True)
 from huggingface_hub import hf_hub_download  # noqa: E402
 
 REPO = 'gorilla-llm/Berkeley-Function-Calling-Leaderboard'
+REV = '61fc0608cfd831fcfbbaa676ebdfef0ed963eeda'  # pinned dataset commit
 TYPES = {'dict': 'object', 'float': 'number', 'tuple': 'array', 'list': 'array', 'any': 'string'}
 
 
@@ -38,8 +39,8 @@ def schema(s):
 
 
 def load(name):
-    q = [json.loads(l) for l in open(hf_hub_download(REPO, f'BFCL_v3_{name}.json', repo_type='dataset'))]
-    ans = {json.loads(l)['id']: json.loads(l)['ground_truth'] for l in open(hf_hub_download(REPO, f'possible_answer/BFCL_v3_{name}.json', repo_type='dataset'))}
+    q = [json.loads(l) for l in open(hf_hub_download(REPO, f'BFCL_v3_{name}.json', repo_type='dataset', revision=REV))]
+    ans = {json.loads(l)['id']: json.loads(l)['ground_truth'] for l in open(hf_hub_download(REPO, f'possible_answer/BFCL_v3_{name}.json', repo_type='dataset', revision=REV))}
     return [{**x, 'answer': ans[x['id']]} for x in q]
 
 

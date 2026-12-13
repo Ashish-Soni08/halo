@@ -24,7 +24,7 @@ ap.add_argument('--out', default=None)
 a = ap.parse_args()
 
 csv.field_size_limit(10 ** 9)
-p = hf_hub_download('nsk7153/MedCalc-Bench-Verified', 'test_data.csv', repo_type='dataset')
+p = hf_hub_download('nsk7153/MedCalc-Bench-Verified', 'test_data.csv', repo_type='dataset', revision='58fc3de568bfc53a68f32327e58f60dc6eaa17f8')  # pinned
 rows = {r['id']: r for r in (from_medcalc(x) for x in csv.DictReader(open(p, encoding='utf-8')))}
 skip = set(json.load(open(a.exclude))) if a.exclude else set()
 

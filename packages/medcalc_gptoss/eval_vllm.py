@@ -35,7 +35,7 @@ from huggingface_hub import hf_hub_download  # noqa: E402
 sets = {}
 if 'test' in a.sets:
     csv.field_size_limit(10 ** 9)
-    p = hf_hub_download('nsk7153/MedCalc-Bench-Verified', 'test_data.csv', repo_type='dataset')
+    p = hf_hub_download('nsk7153/MedCalc-Bench-Verified', 'test_data.csv', repo_type='dataset', revision='58fc3de568bfc53a68f32327e58f60dc6eaa17f8')  # pinned
     sets['test'] = [from_medcalc(r) for r in csv.DictReader(open(p, encoding='utf-8'))]
 if 'fresh' in a.sets:
     r = random.Random(a.fresh_seed)
