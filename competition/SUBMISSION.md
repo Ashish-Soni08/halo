@@ -51,6 +51,7 @@ python packages/medcalc_gptoss/eval_vllm.py --model ashish-soni08/gptoss-medcalc
 ```
 
 One H200, Halo vLLM image (vllm-0.32.0), about 10 minutes. `--model unsloth/gpt-oss-20b-BF16` scores the base.
+Retrain and merge on the Hopper image: `bash packages/medcalc_gptoss/retrain.sh 0` (about 25 minutes).
 
 ## What it builds on
 
@@ -58,10 +59,12 @@ One H200, Halo vLLM image (vllm-0.32.0), about 10 minutes. `--model unsloth/gpt-
 
 ## Limits
 
-One training run and seed. About 3 points of the base deficit are replies with no `ANSWER:` line; against the
-lenient base the gain is +19.5. The model learns Qwen4's reading of the calculators, scoring conventions included, and three calculators get worse
-(Glasgow Coma Score, APACHE II, QTc Hodges); each calculator has only 20 items.
-The general check is one seed. Reasoning effort low and high were not tested after training.
+The model learns Qwen4's reading of the calculators, scoring conventions included, and three calculators get worse
+(Glasgow Coma Score, APACHE II, QTc Hodges); each calculator has only 20 items. About 3 points of the base deficit are
+replies with no `ANSWER:` line; against the lenient base the gain is +19.5. Tool use drops by about 9 points on BFCL
+simple (83.0 -> 74.0), mostly from answering instead of calling the function. At reasoning effort low the trained model
+scores 70.5; high was not tested. The general check is one seed. A retrain from `retrain.sh` reproduces the result
+(72.9 seed 0, 74.2 seed 1; `results/rehearsal_dec13.md`).
 
 ## Acknowledgment
 

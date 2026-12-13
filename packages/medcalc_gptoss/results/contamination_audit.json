@@ -58,5 +58,471 @@
    }
   ],
   "same_question_and_share_ge_10pct": 1
+ },
+ "fresh2027": {
+  "items": 380,
+  "exact_note_match": 0,
+  "any_shared_ngram": 5,
+  "share_ge_50pct": [
+   {
+    "id": "fresh-2027-280",
+    "share": 0.5,
+    "train_row": 2063,
+    "same_question": false
+   },
+   {
+    "id": "fresh-2027-299",
+    "share": 0.5,
+    "train_row": 1120,
+    "same_question": false
+   },
+   {
+    "id": "fresh-2027-337",
+    "share": 0.5,
+    "train_row": 1120,
+    "same_question": false
+   },
+   {
+    "id": "fresh-2027-52",
+    "share": 0.5,
+    "train_row": 657,
+    "same_question": false
+   },
+   {
+    "id": "fresh-2027-71",
+    "share": 0.5,
+    "train_row": 1120,
+    "same_question": false
+   }
+  ],
+  "same_question_and_share_ge_10pct": 0
+ },
+ "fresh2028": {
+  "items": 380,
+  "exact_note_match": 0,
+  "any_shared_ngram": 2,
+  "share_ge_50pct": [
+   {
+    "id": "fresh-2028-242",
+    "share": 0.5,
+    "train_row": 3142,
+    "same_question": false
+   },
+   {
+    "id": "fresh-2028-299",
+    "share": 0.5,
+    "train_row": 925,
+    "same_question": true
+   }
+  ],
+  "same_question_and_share_ge_10pct": 1
+ },
+ "general": {
+  "items": 1465,
+  "train_rows": 3306,
+  "exact_match": 0,
+  "rows_sharing_a_13gram": 25,
+  "hits": [
+   {
+    "train_row": 22,
+    "exact": false,
+    "general_items": [
+     321,
+     364,
+     408,
+     522
+    ],
+    "general_ids": [
+     "ifeval-2683",
+     "ifeval-2887",
+     "ifeval-3131",
+     "ifeval-3710"
+    ]
+   },
+   {
+    "train_row": 124,
+    "exact": false,
+    "general_items": [
+     321,
+     364,
+     408,
+     522
+    ],
+    "general_ids": [
+     "ifeval-2683",
+     "ifeval-2887",
+     "ifeval-3131",
+     "ifeval-3710"
+    ]
+   },
+   {
+    "train_row": 200,
+    "exact": false,
+    "general_items": [
+     321,
+     364,
+     408,
+     522
+    ],
+    "general_ids": [
+     "ifeval-2683",
+     "ifeval-2887",
+     "ifeval-3131",
+     "ifeval-3710"
+    ]
+   },
+   {
+    "train_row": 428,
+    "exact": false,
+    "general_items": [
+     321,
+     364,
+     408,
+     522
+    ],
+    "general_ids": [
+     "ifeval-2683",
+     "ifeval-2887",
+     "ifeval-3131",
+     "ifeval-3710"
+    ]
+   },
+   {
+    "train_row": 466,
+    "exact": false,
+    "general_items": [
+     321,
+     364,
+     408,
+     522
+    ],
+    "general_ids": [
+     "ifeval-2683",
+     "ifeval-2887",
+     "ifeval-3131",
+     "ifeval-3710"
+    ]
+   },
+   {
+    "train_row": 563,
+    "exact": false,
+    "general_items": [
+     321,
+     364,
+     408,
+     522
+    ],
+    "general_ids": [
+     "ifeval-2683",
+     "ifeval-2887",
+     "ifeval-3131",
+     "ifeval-3710"
+    ]
+   },
+   {
+    "train_row": 762,
+    "exact": false,
+    "general_items": [
+     321,
+     364,
+     408,
+     522
+    ],
+    "general_ids": [
+     "ifeval-2683",
+     "ifeval-2887",
+     "ifeval-3131",
+     "ifeval-3710"
+    ]
+   },
+   {
+    "train_row": 824,
+    "exact": false,
+    "general_items": [
+     321,
+     364,
+     408,
+     522
+    ],
+    "general_ids": [
+     "ifeval-2683",
+     "ifeval-2887",
+     "ifeval-3131",
+     "ifeval-3710"
+    ]
+   },
+   {
+    "train_row": 846,
+    "exact": false,
+    "general_items": [
+     321,
+     364,
+     408,
+     522
+    ],
+    "general_ids": [
+     "ifeval-2683",
+     "ifeval-2887",
+     "ifeval-3131",
+     "ifeval-3710"
+    ]
+   },
+   {
+    "train_row": 919,
+    "exact": false,
+    "general_items": [
+     321,
+     364,
+     408,
+     522
+    ],
+    "general_ids": [
+     "ifeval-2683",
+     "ifeval-2887",
+     "ifeval-3131",
+     "ifeval-3710"
+    ]
+   },
+   {
+    "train_row": 1443,
+    "exact": false,
+    "general_items": [
+     321,
+     364,
+     408,
+     522
+    ],
+    "general_ids": [
+     "ifeval-2683",
+     "ifeval-2887",
+     "ifeval-3131",
+     "ifeval-3710"
+    ]
+   },
+   {
+    "train_row": 1451,
+    "exact": false,
+    "general_items": [
+     321,
+     364,
+     408,
+     522
+    ],
+    "general_ids": [
+     "ifeval-2683",
+     "ifeval-2887",
+     "ifeval-3131",
+     "ifeval-3710"
+    ]
+   },
+   {
+    "train_row": 1781,
+    "exact": false,
+    "general_items": [
+     321,
+     364,
+     408,
+     522
+    ],
+    "general_ids": [
+     "ifeval-2683",
+     "ifeval-2887",
+     "ifeval-3131",
+     "ifeval-3710"
+    ]
+   },
+   {
+    "train_row": 1811,
+    "exact": false,
+    "general_items": [
+     321,
+     364,
+     408,
+     522
+    ],
+    "general_ids": [
+     "ifeval-2683",
+     "ifeval-2887",
+     "ifeval-3131",
+     "ifeval-3710"
+    ]
+   },
+   {
+    "train_row": 1927,
+    "exact": false,
+    "general_items": [
+     321,
+     364,
+     408,
+     522
+    ],
+    "general_ids": [
+     "ifeval-2683",
+     "ifeval-2887",
+     "ifeval-3131",
+     "ifeval-3710"
+    ]
+   },
+   {
+    "train_row": 2106,
+    "exact": false,
+    "general_items": [
+     321,
+     364,
+     408,
+     522
+    ],
+    "general_ids": [
+     "ifeval-2683",
+     "ifeval-2887",
+     "ifeval-3131",
+     "ifeval-3710"
+    ]
+   },
+   {
+    "train_row": 2296,
+    "exact": false,
+    "general_items": [
+     321,
+     364,
+     408,
+     522
+    ],
+    "general_ids": [
+     "ifeval-2683",
+     "ifeval-2887",
+     "ifeval-3131",
+     "ifeval-3710"
+    ]
+   },
+   {
+    "train_row": 2302,
+    "exact": false,
+    "general_items": [
+     321,
+     364,
+     408,
+     522
+    ],
+    "general_ids": [
+     "ifeval-2683",
+     "ifeval-2887",
+     "ifeval-3131",
+     "ifeval-3710"
+    ]
+   },
+   {
+    "train_row": 2378,
+    "exact": false,
+    "general_items": [
+     321,
+     364,
+     408,
+     522
+    ],
+    "general_ids": [
+     "ifeval-2683",
+     "ifeval-2887",
+     "ifeval-3131",
+     "ifeval-3710"
+    ]
+   },
+   {
+    "train_row": 2394,
+    "exact": false,
+    "general_items": [
+     321,
+     364,
+     408,
+     522
+    ],
+    "general_ids": [
+     "ifeval-2683",
+     "ifeval-2887",
+     "ifeval-3131",
+     "ifeval-3710"
+    ]
+   },
+   {
+    "train_row": 2443,
+    "exact": false,
+    "general_items": [
+     321,
+     364,
+     408,
+     522
+    ],
+    "general_ids": [
+     "ifeval-2683",
+     "ifeval-2887",
+     "ifeval-3131",
+     "ifeval-3710"
+    ]
+   },
+   {
+    "train_row": 2787,
+    "exact": false,
+    "general_items": [
+     321,
+     364,
+     408,
+     522
+    ],
+    "general_ids": [
+     "ifeval-2683",
+     "ifeval-2887",
+     "ifeval-3131",
+     "ifeval-3710"
+    ]
+   },
+   {
+    "train_row": 2899,
+    "exact": false,
+    "general_items": [
+     321,
+     364,
+     408,
+     522
+    ],
+    "general_ids": [
+     "ifeval-2683",
+     "ifeval-2887",
+     "ifeval-3131",
+     "ifeval-3710"
+    ]
+   },
+   {
+    "train_row": 3050,
+    "exact": false,
+    "general_items": [
+     321,
+     364,
+     408,
+     522
+    ],
+    "general_ids": [
+     "ifeval-2683",
+     "ifeval-2887",
+     "ifeval-3131",
+     "ifeval-3710"
+    ]
+   },
+   {
+    "train_row": 3125,
+    "exact": false,
+    "general_items": [
+     321,
+     364,
+     408,
+     522
+    ],
+    "general_ids": [
+     "ifeval-2683",
+     "ifeval-2887",
+     "ifeval-3131",
+     "ifeval-3710"
+    ]
+   }
+  ]
  }
 }
