@@ -18,6 +18,8 @@ Text-to-SQL rewards usually check a query against one small database, where a qu
 
 ## Result
 
+Headline: on Spider 1.0 dev, which we never trained on or used for any choice, pass@1 rises from 60.74 to 68.25 (+7.5 [6.0, 9.0]) and greedy from 62.30 to 70.12. The manifest's `result` stays on our own eval below because that is what `eval_command` reproduces; `spider_eval.py` reproduces the Spider rows.
+
 Eval: 485 items, 240 gretel hard test items and 245 SQaLe-2 test items over 3 or more tables, from schemas never trained on. pass@1 is the mean of eval seeds 0, 1 and 2, with 8 samples each at temperature 0.8, top_p 0.95 and at most 1,024 new tokens, in bf16 vLLM on one H200. Intervals are paired bootstrap 95% CIs over items.
 
 | Measure | Base | Trained | Gain (95% CI) |
