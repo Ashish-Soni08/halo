@@ -165,7 +165,7 @@ final_review: false
 #      for example trajectories.tar.gz.
 trajectories: ["https://huggingface.co/datasets/ashish-soni08/halo-agent-trajectories/resolve/main/nemotron-monitor.tar.gz", "https://huggingface.co/datasets/ashish-soni08/halo-agent-trajectories/resolve/main/shared.tar.gz", "https://huggingface.co/datasets/ashish-soni08/halo-agent-trajectories/tree/main/cloud/nemotron-monitor"]
 builds_on: ["https://huggingface.co/datasets/nvidia/Open-SWE-Traces", "https://huggingface.co/datasets/ai-safety-institute/reward-hacking-olmo3.1-32b-kl0.0-seed2-rollouts", "https://huggingface.co/datasets/ai-safety-institute/reward-hacking-olmo3.1-32b-kl0.02-seed2-rollouts", "https://huggingface.co/datasets/HuggingFaceTB/smol-smoltalk", "https://huggingface.co/datasets/allenai/tulu-3-sft-personas-instruction-following"]       # anyone else's published work you reused. You only get credit for what you add on top.
-writeup: ""         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
+writeup: "https://huggingface.co/spaces/ashish-soni08/halo-reward-hack-monitor"         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
                     # without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
