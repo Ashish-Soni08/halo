@@ -68,7 +68,7 @@ run:
 # and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
 # and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: "share of benign releases in the ScriptDiff eval split (567 of 756 items) that get any alarm (suspicious or malicious); lower is better"        # what you measured, for example "tokens per second per GPU" or "task success"
+  metric: "share of benign releases in the ScriptDiff eval split (567 of 756 items) that get any alarm (suspicious or malicious); lower is better; printed as benign_alarm_rate"        # what you measured, for example "tokens per second per GPU" or "task success"
   unit: "fraction of benign releases, lower is better"
   baseline: 0.074    # headline number WITHOUT your change (base commit, or the base model)
   value: 0.015       # the same WITH it

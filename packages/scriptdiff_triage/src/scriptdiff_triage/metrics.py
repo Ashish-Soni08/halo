@@ -113,6 +113,7 @@ METRICS: dict[str, Callable[[Sequence[ScoredItem]], float | None]] = {
     "malicious_caught": lambda items: _rate(items, "malicious", ("malicious", "suspicious")),
     "false_quarantine_rate": lambda items: _rate(items, "benign", ("malicious",)),
     "false_escalation_rate": lambda items: _rate(items, "benign", ("suspicious",)),
+    "benign_alarm_rate": lambda items: _rate(items, "benign", ("malicious", "suspicious")),
     "recall_at_1pct_false_quarantine": recall_at_false_quarantine_rate,
     "evidence_f1_malicious": lambda items: _mean_component(items, "evidence", "malicious"),
     "exfil_f1_malicious": lambda items: _mean_component(items, "exfil", "malicious"),

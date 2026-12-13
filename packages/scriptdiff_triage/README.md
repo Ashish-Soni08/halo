@@ -33,9 +33,6 @@ false-quarantine rate.
 - That the model did not know the incident already. See the limits below on package names.
 - Anything about `suspicious` as a gold label, card skimmers or fingerprinting: the eval has no such item.
 
-How the task stands against Hugging Face's guide to building an agentic evaluation is listed in
-[`EVAL_CHECKLIST.md`](../../competition/scriptdiff/EVAL_CHECKLIST.md).
-
 ## Why this task
 
 Most of what runs in a web page or a build is code someone else wrote, updated without review. The attacks that
@@ -192,8 +189,9 @@ The numbers above are written by `scriptdiff assemble` to [`data/build_report.js
 [`data/manifest.json`](data/manifest.json) pins a SHA-256 digest for every item (its id, prompt and label) and one for
 each split. `scriptdiff evaluate` refuses to score a split file that does not match, so two scores are comparable
 only when they were measured on the same items. The seal makes the split **frozen and tamper-evident, not secret**:
-every item is rebuilt from public data, and the planned Hugging Face release is gated but readable by anyone who
-accepts its terms. A model trained on the eval items would not be caught by the seal.
+every item is rebuilt from public data, and the Hugging Face release
+([`ashish-soni08/scriptdiff-triage`](https://huggingface.co/datasets/ashish-soni08/scriptdiff-triage)) is public and
+not gated. A model trained on the eval items would not be caught by the seal.
 
 ## Checks on the grader
 

@@ -21,6 +21,7 @@ from scriptdiff_triage import evaluate  # noqa: E402
 from scriptdiff_triage.prompts import SYSTEM_PROMPT  # noqa: E402
 
 HEADLINE = (
+    "benign_alarm_rate",
     "skill_over_allow_all",
     "malicious_caught",
     "malicious_recall",
