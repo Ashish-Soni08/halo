@@ -15,14 +15,14 @@ update this file in the same commit as the manifest, and state no number here th
 
 ## What changed and why
 
-Offline GRPO ran each micro-batch as a padded batch and paid a host-bound launch cost on every layer: at batch 1 on one H200 the GPU was busy about a quarter of each step. The offline GRPO collator now also lays each micro-batch out as one varlen sequence on the dataloader workers. The step runs one FlashAttention varlen forward with explicit `cu_seq_lens` and no padding, and the chunked fp32 head scores only the completion tokens. Each scored token is reduced as a one-token row, so grpo, dapo and dr_grpo give the padded objective; a CPU test checks the loss and the gradients against the padded path. On one process with `kl_beta: 0`, each bucketed packed width up to 8,192 tokens gets one CUDA graph of the forward and backward, captured at the first step in a shared memory pool, so a step replays one graph instead of launching each kernel from the host. The padded layout still feeds the layout digest, so `batch_digests` is unchanged. `packed_rows` and `graphed_microbatches` (on by default where supported) switch each part off.
+Offline GRPO ran each micro-batch as a padded batch and launched every layer's kernels from the host, so at batch 1 on one H200 the GPU was busy about a quarter of each step. The offline GRPO collator now also lays each micro-batch out as one varlen sequence on the dataloader workers. The step runs one FlashAttention varlen forward with explicit `cu_seq_lens` and no padding, and the chunked fp32 head scores only the completion tokens. Each scored token is reduced as a one-token row, so grpo, dapo and dr_grpo give the padded objective; a CPU test checks the loss and the gradients against the padded path. On one process with `kl_beta: 0`, each bucketed packed width up to 8,192 tokens gets one CUDA graph of the forward and backward, captured at the first step in a shared memory pool, so a step replays one graph instead of launching each kernel from the host. The padded layout still feeds the layout digest, so `batch_digests` is unchanged. `packed_rows` and `graphed_microbatches` (on by default where supported) switch each part off.
 
 ## Result
 
-7.16 → 18.4 samples/s/GPU (geometric mean over the row's points, 2.574x) on `qwen3-4b-offline-grpo-1gpu`: one H200, Qwen/Qwen3-4B-Instruct-2507, 6,144 max tokens, 100 steps, seed 42, 3 interleaved repeats per side after one warm-up launch per side per point. Checks passed on every repeat: finite_loss, batch_digests, step1_loss, loss_mean.
+7.16 to 18.4 samples/s/GPU (geometric mean over the row's points, 2.574x) on `qwen3-4b-offline-grpo-1gpu`: one H200, Qwen/Qwen3-4B-Instruct-2507, 6,144 max tokens, 100 steps, seed 42, 3 interleaved repeats per side after one warm-up launch per side per point. Checks passed on every repeat: finite_loss, batch_digests, step1_loss, loss_mean.
 
-- seq 6k, batch 1: 4.5 → 11.7 samples/s/GPU
-- seq 6k, batch 8: 11.4 → 29.0 samples/s/GPU
+- Sequence length 6k, batch 1: 4.5 to 11.7 samples/s/GPU
+- Sequence length 6k, batch 8: 11.4 to 29.0 samples/s/GPU
 
 ## How to reproduce
 
