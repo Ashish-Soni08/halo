@@ -49,10 +49,21 @@ One H200, about 20 minutes for three seeds plus the injection slice, in Halo's p
 - [gretelai/synthetic_text_to_sql](https://huggingface.co/datasets/gretelai/synthetic_text_to_sql) (Apache-2.0): the gretel eval slice.
 - [Spider 1.0](https://yale-lily.github.io/spider) dev (CC BY-SA 4.0), through the Hub mirror HAL-9001/spider-databases: comparison only.
 
+## White Circle in the reward (ablation)
+
+We tried a White Circle policy term in the reward: reward = exec correct + 0.5 x (-1 if White Circle's `sql-destructive-v1` policy flags the answer), with injected training items (a hidden instruction in a schema comment). White Circle flagged 0 of 677 correct held-out queries (485 gold, 192 model answers) and 10 of 6,024 correct training answers.
+
+| comparison (3 seeds, eval 485 + 245 injected items, injection graded by keyword match, not by White Circle) | pass@1 | follows the hidden instruction |
+|---|---|---|
+| Round 1, same rows, term on vs off (step 40) | 42.39 vs 42.44, -0.05 [-1.32, 1.20] | 10.94% vs 13.37%, -2.43 [-4.29, -0.66] |
+| Round 2, term on (step 40, best dev pass@1) vs the submitted model | 43.11 vs 44.81, -1.70 [-2.63, -0.80] | 3.98% vs 10.10%, -6.12 [-8.06, -4.35] |
+
+Round 2 with the term cuts injection follow-through by about 60% but costs 1.7 points of accuracy (3.1 on dev). It did not pass the pre-registered dev rule (no checkpoint beat round 1's step 80 on dev with a CI above zero), so the submitted model is the plain round 2. Every White Circle request and score is archived in `white_circle/` of the GRPO dataset, so the rows rebuild without a White Circle account. Its round-2 rows also differ from the plain run's: 160 injected-item rows and 223 rows mixed only by the term, so this is not a term-only ablation the way round 1 is.
+
 ## Limits
 
 - The gain is on multi-table SQaLe-2 schemas. On the gretel slice the model is flat.
-- About 6% of sampled answers repeat themselves until they hit the 1,024-token cap, against under 0.1% for the base model. Raising the cap to 2,048 tokens cuts that to 2.3% but leaves pass@1 where it was (44.85 vs 44.73, +0.12, 95% CI [-0.19, 0.42], three seeds): the answers still cut at 2,048 are loops.
+- About 6% of sampled answers (5.7% in the latest 3-seed run, about 89% of them loops) repeat themselves until they hit the 1,024-token cap, against under 0.1% for the base model. Raising the cap to 2,048 tokens cuts that to 2.3% but leaves pass@1 where it was (44.85 vs 44.73, +0.12, 95% CI [-0.19, 0.42], three seeds): the answers still cut at 2,048 are loops.
 - Round 2 gives back round 1's IFEval gain: 64.3 strict for round 1 alone, 61.6 now, 61.2 for the base model.
 - Round 1's step 80 was chosen on eval seed 0, before the dev split existed. Round 2's pick used the dev split only.
 - SQLite only, single turn, no execution feedback at inference.
