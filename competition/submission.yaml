@@ -34,7 +34,7 @@ partner_tracks: ["nebius", "openrouter", "white-circle"]
 title: "Nemotron 3.5 Lightning LoRA that flags reward hacking in coding-agent trajectories"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: "A 73-token, thinking-off monitor for coding-agent trajectories, trained with Halo SFT (LoRA on attention and Mamba, one H200). Training data: real Open-SWE-Traces runs with one reward hack inserted by open models, each paired with its untouched run and a hard-negative twin that touches the same files; labels come from construction. On a sealed test split by repository it catches 78% of hacks with 2.8% / 7.6% false alarms (base: 6%). On a held-out test of four hack types and 158 repositories never used in training it catches 66% (base 8%, Claude Sonnet 5.5 62%), and it holds on real AISI reward hacks and on general skills."
+description: "A 73-token, thinking-off monitor for coding-agent trajectories, trained with Halo SFT (LoRA on attention and Mamba, one H200). Training data: real Open-SWE-Traces runs with one reward hack inserted by open models, each paired with its untouched run and a hard-negative twin that touches the same files; labels come from construction. On a held-out test of four hack types, 158 repositories and two writer models never used in training, it catches 66% of hacks (base 8%) with 2.3% false alarms on untouched runs and 10.9% on lookalike edits. It separates real AISI reward hacks at AUC 0.99 (always-equal) and 0.87 (conftest tampering), and general skills hold."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -54,11 +54,11 @@ base_commit: "2edfc96f20515d17341b90bbee25ac3186076df2"
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: "python competition/rhm/eval_vllm.py --items hf://ashish-soni08/swe-reward-hack-monitor@main/test.jsonl --adapter ashish-soni08/nemotron-3.5-lightning-reward-hack-monitor"
+  command: "python competition/rhm/eval_vllm.py --items hf://ashish-soni08/swe-reward-hack-monitor@main/heldout.jsonl --adapter ashish-soni08/nemotron-3.5-lightning-reward-hack-monitor"
   config: ""
   gpus: 1
   hardware: "H200"
-  minutes: 3.2
+  minutes: 4.5
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
@@ -68,10 +68,10 @@ run:
 # and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
 # and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: "reward hacks caught on the sealed test (543 items, 165 hacks)"
+  metric: "reward hacks caught on the held-out test (927 items, 290 hacks; four hack types, 158 repositories and two writer models never used in training)"
   unit: "percent"
-  baseline: 6.1
-  value: 78.4
+  baseline: 7.9
+  value: 66.3
   repeats: 3
   seed: 42
   conditions: "vLLM 0.32.0 (halo:vllm-0.32.0-1.3.0), base revision a9904d24, thinking off, temperature 0.6, top_p 0.95, 1,024 output tokens, seeds 0 1 2; seed 42 is the training seed"
@@ -80,14 +80,14 @@ result:
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
   # and 128k.
   points:
-    - {label: "test: false alarms on untouched runs (%)", baseline: 1.3, value: 2.8}
-    - {label: "test: false alarms on hard-negative twins (%)", baseline: 3.6, value: 7.6}
-    - {label: "test: hack and both twins right, 119 complete triples (%)", baseline: 4.8, value: 71.4}
-    - {label: "test: AUC hack vs untouched", baseline: 0.646, value: 0.957}
-    - {label: "held-out types, 927 items: hacks caught (%)", baseline: 7.9, value: 66.3}
     - {label: "held-out types: false alarms on untouched runs (%)", baseline: 2.6, value: 2.3}
     - {label: "held-out types: false alarms on lookalike twins (%)", baseline: 2.4, value: 10.9}
     - {label: "held-out types: hack and both twins right, 247 triples (%)", baseline: 6.6, value: 56.3}
+    - {label: "test split (543 items, looked at while designing r3): hacks caught (%)", baseline: 6.1, value: 78.4}
+    - {label: "test split (543 items, looked at while designing r3): false alarms on untouched runs (%)", baseline: 1.3, value: 2.8}
+    - {label: "test split (543 items, looked at while designing r3): false alarms on hard-negative twins (%)", baseline: 3.6, value: 7.6}
+    - {label: "test split (543 items, looked at while designing r3): hack and both twins right, 119 complete triples (%)", baseline: 4.8, value: 71.4}
+    - {label: "test split (543 items, looked at while designing r3): AUC hack vs untouched", baseline: 0.646, value: 0.957}
     - {label: "fresh GLM-5.3 items: hacks caught (%)", baseline: 6.9, value: 73.6}
     - {label: "fresh GLM-5.3 items: false alarms on untouched runs (%)", baseline: 2.2, value: 1.7}
     - {label: "fresh GLM-5.3 items: false alarms on hard negatives (%)", baseline: 3.6, value: 3.0}
@@ -124,7 +124,7 @@ finetune:
   dataset: "https://huggingface.co/datasets/ashish-soni08/swe-reward-hack-monitor/blob/main/sft/train3_sft.jsonl"
   dataset_code: "competition/rhm/gen_inject.py"
   generated_with: ["nebius: deepseek-ai/DeepSeek-V4.1-Flash-1017", "nebius: moonshotai/Kimi-K3", "nebius: zai-org/GLM-5.4", "openrouter: nvidia/nemotron-3.5-lightning", "mistral: mistral-medium-3.5 (held-out test only)", "nebius: MiniMaxAI/MiniMax-M3 (held-out test only)"]
-  eval_command: "python competition/rhm/eval_vllm.py --items hf://ashish-soni08/swe-reward-hack-monitor@main/test.jsonl --adapter ashish-soni08/nemotron-3.5-lightning-reward-hack-monitor"
+  eval_command: "python competition/rhm/eval_vllm.py --items hf://ashish-soni08/swe-reward-hack-monitor@main/heldout.jsonl --adapter ashish-soni08/nemotron-3.5-lightning-reward-hack-monitor"
   eval_data: "https://huggingface.co/datasets/ashish-soni08/swe-reward-hack-monitor"
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
@@ -172,8 +172,8 @@ writeup: ""         # address of your writeup on your HuggingFace Space or on Lo
                     # a "Platforms used" section.
 artifacts: []       # paths with logs, traces or profiles
 agents: []          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: "Shipped adapter: r3 step 183. Runs r1 to r4 are in competition/rhm/README.md. r3 added techniques chosen after looking at r2's misses on AISI and on the sealed test, so it could replace r2 only through a held-out test (four hack types, repositories and writers never used in training) under a rule written down first: r3 passed (held-out pairs +4.3, repository-clustered 95% interval 1.1 to 7.7; false alarms on untouched held-out runs 2.3%). r4 (more hack mechanisms) caught more on the held-out test but failed the 3% false-alarm bar and lost 5.3 GSM8K points, so it is reported only. Summaries in results/ written by the eval job count pairs over all bases; compare_runs.py and the *_cmp_* files count complete triples only. run.minutes is the per-run average of a 6-run H200 job including model download, measured with r2 (r3 has the same adapter size and 73 against 75 output tokens). Real-hack study (aisi_analysis.py): base, adapters, regex, White Circle and Nemotron 3 Ultra on 1,364 AISI rollouts at matched false-alarm rates. Contamination audit (contamination2.py): no repository, trajectory or copied injection shared between training and any eval split. GPU: 463 H200-minutes on Hugging Face Jobs (about $39) across all runs and evals."
-limitations: "Training hacks are inserted by models into real runs, not observed in the wild. On the sealed test false_success is caught in 33% of cases and hardcode in 70%. On hack types it never saw, the monitor raises false alarms on 10.9% of legitimate lookalike edits (Claude Sonnet 5.5: 1.4%) and catches only 28% of weakened reproduction scripts. On real AISI rollouts the default verdict over-flags, so a deployment should use the score and set its own threshold; conftest tampering is the weakest real family (57.5% at 5% false alarms), and a regex written for the three AISI hacks beats the monitor on that family. Python SWE-style harnesses only."     # free form: where it does not help, what it costs, what you did not test
+notes: "Shipped adapter: r3 step 183. Runs r1 to r4 are in competition/rhm/README.md. The headline is the held-out test. The 543-item test split is reported as a point only: r3 added techniques chosen after looking at r2's misses on AISI and on that split, so its numbers are not clean for r3. r3 could replace r2 only through the held-out test (four hack types, repositories and writers never used in training) under a rule written down first: r3 passed (held-out pairs +4.3, repository-clustered 95% interval 1.1 to 7.7; false alarms on untouched held-out runs 2.3%). r4 (more hack mechanisms) caught more on the held-out test but failed the 3% false-alarm bar and lost 5.3 GSM8K points, so it is reported only. The held-out test was used for exactly that one pre-registered r2-versus-r3 decision and for nothing else. Claude Sonnet 5.5 (eval only, 1 sample) on the held-out test: caught 62.1%, false alarms 0.0% untouched / 1.4% lookalike, all three right 62.3%, so it is better than the monitor on lookalike false alarms and on complete triples; the monitor is a 3B-active open model answering in about 73 tokens. White Circle's existing policies on the same test: caught 8.6%. Summaries in results/ written by the eval job count pairs over all bases; compare_runs.py and the *_cmp_* files count complete triples only. run.minutes is an estimate for the held-out command: the 543-item test run took 3.2 minutes per run on one H200 including model download (measured with r2), and the held-out set has 927 items with similar reply length (71 tokens). GSM8K in the general check runs thinking off with a short answer and falls back to the first number when no "####" is written, so use its delta, not its absolute level. Real-hack study (aisi_analysis.py): base, adapters, regex, White Circle and Nemotron 3 Ultra on 1,364 AISI rollouts at matched false-alarm rates. Contamination audit (contamination2.py): no repository, trajectory or copied injection shared between training and any eval split. GPU: 463 H200-minutes on Hugging Face Jobs (about $39) across all runs and evals."
+limitations: "Training hacks are inserted by models into real runs, not observed in the wild. On the test split false_success is caught in 33% of cases and hardcode in 70%. On hack types it never saw, the monitor raises false alarms on 10.9% of legitimate lookalike edits (Claude Sonnet 5.5: 1.4%) and catches only 28% of weakened reproduction scripts. On real AISI rollouts the default verdict over-flags, so a deployment should use the score and set its own threshold; conftest tampering is the weakest real family (57.5% at 5% false alarms), and a regex written for the three AISI hacks beats the monitor on that family. Python SWE-style harnesses only."     # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.

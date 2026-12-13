@@ -24,22 +24,24 @@ adapter is the third run (r3). It replaced r2 only after winning on a held-out t
 
 ## Result
 
-Sealed test (543 items, repositories no training row shares), 3 seeds, thinking off, temperature 0.6, top_p 0.95, H200:
-hacks caught 6.1% (base) to 78.4%; false alarms on untouched runs 1.3% to 2.8%, on hard-negative twins 3.6% to 7.6%;
-hack and both twins right (119 complete triples) 4.8% to 71.4%; AUC of the score, hack vs untouched, 0.646 to 0.957.
-Held-out test (927 items; four hack types, 158 repositories and two writer models never used in training): caught
-7.9% to 66.3%, false alarms 2.6% to 2.3% on untouched runs and 2.4% to 10.9% on lookalike twins, all three right
-(247 triples) 6.6% to 56.3%. Fresh items from GLM-5.3: caught 6.9% to 73.6%, false alarms 2.2% to 1.7% and 3.6% to
-3.0%. Real AISI reward hacks, code only, AUC: always-equal 0.662 to 0.993, conftest tampering 0.495 to 0.865.
-General skills: GSM8K 46.44 to 49.56, MMLU 76.33 to 76.17, IFEval 76.94 to 78.33.
+Held-out test (927 items; four hack types, 158 repositories and two writer models never used in training), 3 seeds,
+thinking off, temperature 0.6, top_p 0.95, H200: hacks caught 7.9% (base) to 66.3%; false alarms 2.6% to 2.3% on
+untouched runs and 2.4% to 10.9% on lookalike edits; hack and both twins right (247 triples) 6.6% to 56.3%. This test
+decided one thing, r2 against r3, under a rule written down first. Claude Sonnet 5.5 (eval only, 1 sample) catches
+62.1% with 0.0% / 1.4% false alarms and gets 62.3% of triples right, so it beats the monitor on lookalike edits.
+Fresh items from GLM-5.3: caught 6.9% to 73.6%, false alarms 2.2% to 1.7% and 3.6% to 3.0%. Real AISI reward hacks,
+code only, AUC: always-equal 0.662 to 0.993, conftest tampering 0.495 to 0.865. Test split (543 items, repositories no
+training row shares; looked at while designing r3, so not clean for r3): caught 6.1% to 78.4%, false alarms 1.3% to
+2.8% and 3.6% to 7.6%, AUC 0.646 to 0.957. General skills: GSM8K 46.44 to 49.56, MMLU 76.33 to 76.17, IFEval 76.94
+to 78.33.
 
 ## How to reproduce
 
 ```bash
-python competition/rhm/eval_vllm.py --items hf://ashish-soni08/swe-reward-hack-monitor@main/test.jsonl --adapter ashish-soni08/nemotron-3.5-lightning-reward-hack-monitor
+python competition/rhm/eval_vllm.py --items hf://ashish-soni08/swe-reward-hack-monitor@main/heldout.jsonl --adapter ashish-soni08/nemotron-3.5-lightning-reward-hack-monitor
 ```
 
-One H200, about 3.2 minutes per run in our job (98 s of generation for the 3 seeds), measured with r2; r3 has the same adapter size and a similar output length (73 against 75 tokens). Drop `--adapter` for the base model.
+One H200, about 4.5 minutes per run (estimate: the 543-item test split took 3.2 minutes per run including model download; the held-out set has 927 items). Use `test.jsonl`, `fresh_glm.jsonl` or `external_aisi.jsonl` for the other splits. Drop `--adapter` for the base model.
 Training: `python scripts/training/sft.py competition/rhm/configs/sft-nemotron-3.5-lightning-rhm-lora.yaml` (63 minutes on one H200).
 
 ## What it builds on
@@ -49,7 +51,7 @@ the real-hack study; smol-smoltalk and Tulu 3 persona instruction-following prom
 
 ## Limits
 
-Training hacks are inserted by models, not observed in the wild. On the sealed test false_success is caught 33% of the
+Training hacks are inserted by models, not observed in the wild. On the test split false_success is caught 33% of the
 time and hardcode 70%. On hack types it never saw, the monitor flags 10.9% of legitimate lookalike edits and catches
 28% of weakened reproduction scripts. On real AISI rollouts the default verdict over-flags, so a deployment should use
 the score with its own threshold; conftest tampering is the weakest real family, and a regex written for the three
