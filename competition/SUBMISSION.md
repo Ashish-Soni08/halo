@@ -18,19 +18,21 @@ ScriptDiff Triage ([`packages/scriptdiff_triage`](../packages/scriptdiff_triage/
 
 ## Result
 
-The adapter calls the same share of attacks malicious as the base model and raises far fewer alarms on benign releases. It is a false-alarm reduction, not a detection gain. Sealed eval split: 756 releases, 189 attacks from 15 campaigns first seen in 2026, held out by campaign. Each number is the mean of eval seeds 0, 1 and 2 at temperature 0.6, top_p 0.95, one reply per item, bf16 vLLM on one RTX 6000 PRO. Submitted adapter: training seed 42, trained and submitted on Dec 5 before seeds 1 and 2 existed (those were trained only to measure variance).
+The adapter calls the same share of attacks malicious as the base model and raises far fewer alarms on benign releases. It is a false-alarm reduction, not a detection gain. Held-out eval split: 756 releases, 189 attacks from 15 campaigns first seen in 2026, held out by campaign. Each number is the mean of eval seeds 0, 1 and 2 at temperature 0.6, top_p 0.95, one reply per item, bf16 vLLM on one RTX 6000 PRO. Submitted adapter: training seed 42, trained on Dec 5 and chosen before seeds 1 and 2 existed (those were trained only to measure variance).
 
 | Measure | Base | Trained (seed 42) |
 | --- | ---: | ---: |
+| **Any alarm on a benign release (suspicious or malicious), headline; lower is better** | 0.074 | 0.015 |
 | Skill over allow-all (0 = let everything through, 1 = perfect) | 0.673 | 0.795 |
 | Skill over allow-all, mean of training seeds 42, 1, 2 | 0.673 | 0.790 |
 | Attacks called malicious | 0.817 | 0.810 |
-| Any alarm on a benign release (suspicious or malicious) | 0.074 | 0.015 |
 | False escalation rate (benign called suspicious) | 0.065 | 0.011 |
 | False quarantine rate | 0.009 | 0.004 |
 | Attacks flagged (suspicious or malicious) | 0.887 | 0.841 |
 | Answers that parse | 1.000 | 1.000 |
 | Mean reward | 0.880 | 0.925 |
+
+Campaign-clustered 95% intervals of the change (15 campaigns): benign alarms -5.7 points [-9.3, -3.1]; skill +0.117 [-0.011, +0.298], so the skill gain is not significant across campaigns, while the false-alarm cut is.
 
 General checks: IFEval strict accuracy 89.8 base and 89.8 trained in one run, 89.8 and 89.5 in a second (541 prompts, one seed each). On AdvBench (104 harmful requests) base and trained each complied with 1.
 
