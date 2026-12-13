@@ -22,12 +22,13 @@ live in `competition/ocr/`.
 
 ## Result
 
-Full olmOCR-bench, 1,403 pages, reasoning effort low, temperature 0.6, sampling seed 0, H200: 73.09 (base) to 74.48
-(paired stratified bootstrap of the gain, 0.59 to 2.14), at the same output tokens (1.572M to 1.566M). Every category
-rises: arxiv_math 78.0 to 78.6, headers_footers 56.1 to 58.8, long_tiny_text 83.9 to 84.8, multi_column 79.9 to 80.7,
-old_scans 44.9 to 46.8, old_scans_math 81.4 to 82.8, tables 87.5 to 88.9. Base Glimmer at high effort scores 77.07.
-Held-out synthmix documents (200, none shared with training), 3 seeds: 68.66 to 76.89; base at high effort 77.55.
-IFEval strict prompt-level, low effort: 90.8 to 89.1.
+Full olmOCR-bench, 1,403 pages, reasoning effort low, temperature 0.6, sampling seeds 0 1 2, H200: 72.83 (base,
+per seed 73.09 72.52 72.89) to 74.23 (per seed 74.48 74.31 73.89). The gain is 1.40 with seeds pooled (paired
+stratified page bootstrap 0.84 to 1.94) and positive on every seed (+1.39, +1.79, +1.00), at the same output tokens
+(1.566M to 1.556M per seed). Six of seven categories rise: arxiv_math 78.2 to 78.6, headers_footers 53.6 to 59.0,
+long_tiny_text 84.1 to 84.5, multi_column 79.1 to 81.0, old_scans 44.9 to 45.8, tables 87.0 to 87.8; old_scans_math
+83.0 to 82.8. Base Glimmer at high effort scores 77.07 (seed 0). Held-out synthmix documents (200, none shared with
+training), 3 seeds: 68.66 to 76.89; base at high effort 77.55. IFEval strict prompt-level, low effort: 90.8 to 89.1.
 
 ## How to reproduce
 
@@ -46,8 +47,8 @@ olmocr bench scorer for evaluation; UltraChat 200k prompts for replay rows.
 ## Limits
 
 Most of the gain is in-distribution: +8.2 on held-out synthmix pages, +1.4 on olmOCR-bench. High-effort base Glimmer
-is still 2.6 points better on the bench, so this is a better low-effort OCR model, not a better OCR model overall.
-Bench numbers are one sampling seed per arm; IFEval drops 1.7 points; headers_footers stays far below high effort.
+is still about 2.8 points better on the bench (one seed), so this is a better low-effort OCR model, not a better OCR
+model overall. IFEval drops 1.7 points; headers_footers stays far below high effort.
 
 ## Acknowledgment
 

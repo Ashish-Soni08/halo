@@ -34,7 +34,7 @@ partner_tracks: ["modal"]
 title: "Muse Glimmer 30B LoRA for document OCR at low reasoning effort, self-distilled with olmOCR unit tests"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: "Rejection-sampling self-distillation for page-to-markdown OCR with Halo image-row LoRA SFT on one H200. Glimmer transcribed each of 1,987 olmOCR-synthmix training pages 4 times at low reasoning effort; the pages' own unit tests picked the best answer (ties broken at random, not by length), and a quarter of the rows pair a degraded scan with the clean target. On 200 held-out synthmix documents the adapter lifts low-effort Glimmer from 68.7 to 76.9 (3 seeds); on the full olmOCR-bench (1,403 pages) from 73.1 to 74.5, gaining in all 7 categories, at the same token count. High-effort base Glimmer still scores higher on the bench (77.1) while writing 2.5x the tokens."
+description: "Rejection-sampling self-distillation for page-to-markdown OCR with Halo image-row LoRA SFT on one H200. Glimmer transcribed each of 1,987 olmOCR-synthmix training pages 4 times at low reasoning effort; the pages' own unit tests picked the best answer (ties broken at random, not by length), and a quarter of the rows pair a degraded scan with the clean target. On 200 held-out synthmix documents the adapter lifts low-effort Glimmer from 68.7 to 76.9 (3 seeds); on the full olmOCR-bench (1,403 pages) from 72.8 to 74.2 (3 seeds; gain 1.4, CI 0.8 to 1.9), gaining in 6 of 7 categories, at the same token count. High-effort base Glimmer still scores higher on the bench (77.1) while writing 2.5x the tokens."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -70,22 +70,23 @@ run:
 result:
   metric: "olmOCR-bench overall (mean of per-category unit-test pass rates), full 1,403 pages, low reasoning effort"
   unit: "percent"
-  baseline: 73.09
-  value: 74.48
-  repeats: 1
+  baseline: 72.83
+  value: 74.23
+  repeats: 3
   seed: 42
-  conditions: "vLLM 0.32.0, Glimmer revision 1297fd7d, Halo muse-glimmer-reasoning-effort template, reasoning effort low, olmOCR v3 prompt, page rendered at 1288 px, temperature 0.6, 8,000 output tokens, sampling seed 0; seed 42 is the training seed"
+  conditions: "vLLM 0.32.0, Glimmer revision 1297fd7d, Halo muse-glimmer-reasoning-effort template, reasoning effort low, olmOCR v3 prompt, page rendered at 1288 px, temperature 0.6, 8,000 output tokens, sampling seeds 0 1 2 (base at high effort: seed 0 only); seed 42 is the training seed"
   points:
-    - {label: "bench: tuned-low minus base-low (95% stratified page bootstrap 0.59 to 2.14)", baseline: 0.0, value: 1.39}
-    - {label: "bench: base at high effort (reference, not the baseline)", baseline: 77.07, value: 74.48}
-    - {label: "bench: output tokens, 1,403 pages (millions)", baseline: 1.572, value: 1.566}
-    - {label: "bench arxiv_math", baseline: 78.0, value: 78.6}
-    - {label: "bench headers_footers", baseline: 56.1, value: 58.8}
-    - {label: "bench long_tiny_text", baseline: 83.9, value: 84.8}
-    - {label: "bench multi_column", baseline: 79.9, value: 80.7}
-    - {label: "bench old_scans", baseline: 44.9, value: 46.8}
-    - {label: "bench old_scans_math", baseline: 81.4, value: 82.8}
-    - {label: "bench tables", baseline: 87.5, value: 88.9}
+    - {label: "bench: tuned-low minus base-low, 3 seeds pooled (95% stratified page bootstrap 0.84 to 1.94; per seed +1.39 +1.79 +1.00)", baseline: 0.0, value: 1.40}
+    - {label: "bench: base at high effort, seed 0 (reference, not the baseline)", baseline: 77.07, value: 74.23}
+    - {label: "bench: output tokens per seed, 1,403 pages (millions, mean of 3)", baseline: 1.566, value: 1.556}
+    - {label: "bench per-seed overall: base-low 73.09 72.52 72.89, tuned-low 74.48 74.31 73.89 (stdev 0.29 / 0.30)", baseline: 72.83, value: 74.23}
+    - {label: "bench arxiv_math", baseline: 78.2, value: 78.6}
+    - {label: "bench headers_footers", baseline: 53.6, value: 59.0}
+    - {label: "bench long_tiny_text", baseline: 84.1, value: 84.5}
+    - {label: "bench multi_column", baseline: 79.1, value: 81.0}
+    - {label: "bench old_scans", baseline: 44.9, value: 45.8}
+    - {label: "bench old_scans_math", baseline: 83.0, value: 82.8}
+    - {label: "bench tables", baseline: 87.0, value: 87.8}
     - {label: "held-out synthmix dev, 200 documents, 3 seeds", baseline: 68.66, value: 76.89}
     - {label: "held-out synthmix dev vs base at high effort", baseline: 77.55, value: 76.89}
     - {label: "IFEval strict prompt-level, low effort, 541 prompts", baseline: 90.8, value: 89.1}
@@ -128,7 +129,7 @@ finetune:
 # Every platform you list must also be in the "Platforms used" section of your writeup: what ran where, how
 # much, and why. A platform you don't disclose there can't count toward its partner's track.
 partner:
-  used: "Modal: every GPU job ran on Modal H200s (about $23): Glimmer sampling of 4 answers per training page and the general replay answers (vLLM), the one LoRA training run (Halo SFT, 55 min), and all evaluations (dev 3 seeds x 3 arms, full olmOCR-bench x 3 arms, IFEval)."
+  used: "Modal: every GPU job ran on Modal H200s (about $28): Glimmer sampling of 4 answers per training page and the general replay answers (vLLM), the one LoRA training run (Halo SFT, 55 min), and all evaluations (dev 3 seeds x 3 arms, full olmOCR-bench: base-low and tuned-low x 3 seeds, base-high x 1, IFEval)."
   url: ""           # where to look at what you built, for example a demo
   video: ""
 
@@ -165,8 +166,8 @@ writeup: ""         # address of your writeup on your HuggingFace Space or on Lo
                     # a "Platforms used" section.
 artifacts: []       # paths with logs, traces or profiles
 agents: []          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: "Pre-registered before training: tuned-low must beat base-low by 3 points on the held-out dev split (passed: +8.2, CI 4.3 to 12.6); a beats-high-effort claim needs +0.5 with CI above 0 (not met: -0.7 on dev, -2.6 on the bench); an efficiency claim needs the lower bound vs high effort above -1 with 30% fewer tokens (tokens -59%, but lower bound -2.9: not met). Train and dev are document-disjoint (synthmix has one page per source PDF) and synthmix states no overlap with olmOCR-bench. The best answer per page is picked by unit tests with random tie-breaks, so chosen targets are not shorter than average (median 2,669 vs 2,660 characters). run.command is a 100-page, 1-seed smoke of the eval; eval_command is the full 3-seed bench. Baselines on 100 bench pages: LiteParse with OCRia-nano 52.7, Qwen4-35B-A3B 67.6, Inkling 2 Mini 66.8. One training run, Modal spend about $23."           # free form: anything else the judges should know
-limitations: "The gain is large on held-out synthmix pages (+8.2) and small on olmOCR-bench (+1.4), so most of it is in-distribution. Base Glimmer at high reasoning effort is still 2.6 points better on the bench; the adapter is a better low-effort OCR model, not a better OCR model overall. Bench numbers are one sampling seed per arm. IFEval drops 1.7 points. headers_footers stays far below high effort (58.8 vs 83.3). English and Latin-script pages only; no handwriting."     # free form: where it does not help, what it costs, what you did not test
+notes: "Pre-registered before training: tuned-low must beat base-low by 3 points on the held-out dev split (passed: +8.2, CI 4.3 to 12.6); a beats-high-effort claim needs +0.5 with CI above 0 (not met: -0.7 on dev, about -2.8 on the bench); an efficiency claim needs the lower bound vs high effort above -1 with 30% fewer tokens (tokens -59%, but lower bound -2.9: not met). Train and dev are document-disjoint (synthmix has one page per source PDF) and synthmix states no overlap with olmOCR-bench. The best answer per page is picked by unit tests with random tie-breaks, so chosen targets are not shorter than average (median 2,669 vs 2,660 characters). run.command is a 100-page, 1-seed smoke of the eval; eval_command is the full 3-seed bench. Baselines on 100 bench pages: LiteParse with OCRia-nano 52.7, Qwen4-35B-A3B 67.6, Inkling 2 Mini 66.8. One training run, Modal spend about $28."           # free form: anything else the judges should know
+limitations: "The gain is large on held-out synthmix pages (+8.2) and small on olmOCR-bench (+1.4 over 3 seeds), so most of it is in-distribution. Base Glimmer at high reasoning effort is still about 2.8 points better on the bench (77.1, one seed); the adapter is a better low-effort OCR model, not a better OCR model overall. The high-effort reference is one seed; old_scans_math dips 0.2. IFEval drops 1.7 points. headers_footers stays far below high effort (59.0 vs 83.3). English and Latin-script pages only; no handwriting."     # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
