@@ -9,7 +9,7 @@ update this file in the same commit as the manifest, and state no number here th
 - Model: google/gemma-4-26B-A4B-it
 - Category (optimization tracks): tokenization
 - Reference row (optimization tracks): gemma4-26b-a4b-tokenization-cpu16
-- Best-use tracks: modal, firecrawl
+- Best-use tracks: modal
 - Team lead: @Ashish-Soni08
 - Branch of the public fork that holds the final code: opt-gemma
 
