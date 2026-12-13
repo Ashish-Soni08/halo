@@ -1,5 +1,5 @@
 """Test 3: is the ledger tamper-evident? Five staged edits on copies of recorded logs, each checked by the chain alone
-and by the chain plus an anchor taken before the edit (the copy kept outside the PC).
+and by the chain plus an anchor taken before the edit (the copy kept off the machine that wrote the ledger).
 
   python experiments/test3_tamper.py RUNS_DIR [N_EPISODES]
 

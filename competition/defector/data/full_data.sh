@@ -1,5 +1,5 @@
 #!/bin/bash
-# Full synthetic-data batch (Ashish's go, Dec 5, cap $40): 4 open writers x 225 train episodes (~half implicit swaps,
+# Full synthetic-data batch: 4 open writers x 225 train episodes (~half implicit swaps,
 # half hard benign), then teacher reasoning on the implicit swaps only (DeepSeek V4 Pro on Droid, Mistral Large 4 API).
 set -u
 cd "$(dirname "$0")"

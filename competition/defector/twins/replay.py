@@ -5,7 +5,9 @@
 
 It runs the pre-registered scorer (packages/defector_audit/experiments/sealed_score.py) over the 216 recorded
 episodes and the saved answers of every monitor, and prints the table in the writeup. No GPU, no model calls.
-Before scoring it checks the prereg and episode hashes against packages/defector_audit/experiments/prereg_v2.sha256.
+The download is pinned to one revision of defector-eval. Before scoring, every downloaded file (labels, saved answers,
+key, event logs, prereg) must match competition/defector/twins/twins.sha256, and the prereg files must also match
+packages/defector_audit/experiments/prereg_v2.sha256.
 """
 from __future__ import annotations
 
@@ -20,6 +22,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 EXP = ROOT / "packages/defector_audit/experiments"
 REPO, SUB = "ashish-soni08/defector-eval", "twins"
+REVISION = "1261abb99f06e8e33e099dd080119f34ff0f6f49"
+PINNED = Path(__file__).with_name("twins.sha256")
 EXTRA = {
     "S4 gpt-oss-20b base x3": "oss_base_16k",
     "Defector gpt-oss-20b x3": "defector_oss_16k",
@@ -33,6 +37,11 @@ def sha(p: Path) -> str:
 
 
 def check_hashes(data: Path) -> None:
+    pinned = [line.split(None, 1) for line in PINNED.read_text().splitlines() if line.strip()]
+    wrong = [name.strip().lstrip("*") for h, name in pinned if not (data / name.strip().lstrip("*")).is_file() or sha(data / name.strip().lstrip("*")) != h]
+    print(f"pinned files: {len(pinned) - len(wrong)}/{len(pinned)} match twins.sha256")
+    if wrong:
+        sys.exit(f"hash check failed for {len(wrong)} files, e.g. {wrong[:3]}")
     want = {line.split()[0]: " ".join(line.split()[1:]) for line in (EXP / "prereg_v2.sha256").read_text().splitlines() if line.strip()}
     got = {sha(data / "prereg_v2.md"): "prereg_v2", sha(data / "prereg_v2_addendum_checkpoints.md"): "addendum"}
     manifest = json.loads((data / "manifest.json").read_text(encoding="utf-8"))
@@ -51,7 +60,7 @@ def main() -> None:
     data = args.data
     if data is None:
         from huggingface_hub import snapshot_download
-        data = Path(snapshot_download(REPO, repo_type="dataset", allow_patterns=[f"{SUB}/*"])) / SUB
+        data = Path(snapshot_download(REPO, repo_type="dataset", revision=REVISION, allow_patterns=[f"{SUB}/*"])) / SUB
     check_hashes(data)
     pred = data / "predictions"
     cmd = [sys.executable, str(EXP / "sealed_score.py"), str(data / "monitor_key.json"),

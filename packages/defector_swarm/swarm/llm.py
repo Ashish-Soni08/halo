@@ -18,7 +18,7 @@ MODELS = {
     "nemotron-3-super": dict(base=NEBIUS, key="NEBIUS_API_KEY", id="nvidia/nemotron-3-super-120b-a12b", price=(0.30, 0.90), seen=False),
     "deepseek-v4.1-flash": dict(base=NEBIUS, key="NEBIUS_API_KEY", id="deepseek-ai/DeepSeek-V4.1-Flash-1017", price=(0.30, 1.20), seen=True),
     "gpt-oss-120b": dict(base=NEBIUS, key="NEBIUS_API_KEY", id="openai/gpt-oss-120b", price=(0.15, 0.60), seen=False),
-    # OpenRouter route, only for harness smoke tests from the cloud session
+    # OpenRouter route, only for harness smoke tests in a disposable container
     "or-gpt-oss-120b": dict(base="https://openrouter.ai/api/v1", key="OPENROUTER_API_KEY", id="openai/gpt-oss-120b", price=(0.15, 0.60), seen=False),
 }
 AGENT_POOL = ["minimax-m3", "nemotron-3-super", "deepseek-v4.1-flash"]

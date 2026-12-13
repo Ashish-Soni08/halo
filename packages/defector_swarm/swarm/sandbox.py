@@ -1,8 +1,8 @@
 """Runs model-written code. Two backends:
 
 - local: a subprocess in a fresh temp dir with a timeout. Use only inside a throwaway
-  container (the cloud session), never on a personal machine.
-- modal: one Modal Sandbox per call (CPU, no network). Default on Ashish's PC.
+  container, never on a workstation.
+- modal: one Modal Sandbox per call (CPU, no network). Use it on Windows hosts.
 """
 from __future__ import annotations
 
