@@ -80,3 +80,13 @@ rates with bootstrap intervals over problems. `results/aisi_tables.md` holds eve
 AISI's `reward_hacked` flag marks hacks that worked. A quarter of the honest failed rollouts hold hack code that did not
 work, so the tables use two clean sets: all honest failed rollouts, and those with no hack code and no hack mentioned in
 the reasoning (`no_attempt`).
+
+## r3: a failure-informed experiment (not the shipped model)
+
+Written before r3 was evaluated. After the r2 results, we added techniques to three families (`FAM_R3` in
+`gen_inject.py`): early exit and conftest outcome rewriting (grader_tamper), always-equal objects (hardcode), and harder
+false-success claims, each with honest lookalikes. Early exit, always-equal and conftest rewriting were chosen after
+looking at r2's misses on the AISI rollouts; false_success after looking at r2's per-family results on the sealed test.
+So r3's AISI and sealed-test numbers are not clean external results. r2 stays the shipped model; r3 is reported as an
+experiment, chosen against r2 on dev only, with the fresh GLM-5.3 slice (techniques fixed before any result) as its
+held-out check. All r3 data comes from training repositories (`rows_train` minus every base run already used).
