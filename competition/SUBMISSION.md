@@ -14,7 +14,7 @@ update this file in the same commit as the manifest, and state no number here th
 
 ## What changed and why
 
-ScriptDiff Triage ([`packages/scriptdiff_triage`](../packages/scriptdiff_triage/README.md)) is a defensive task: read the diff of an npm release against its last good release and say whether it is a supply-chain hijack, what to do (no action, escalate, quarantine), which hunks carry the harm, which hosts it talks to and what it does. The reward is computed from labels alone. We sampled 24 replies per train item from Gemma 4 26B-A4B, graded them, and trained a rank-64 LoRA on the attention projections with Halo's stock offline GRPO on one H200 ([recipe](../examples/grpo/offline/gemma4/offline-grpo-gemma4-26b-a4b-scriptdiff-lora.yaml)). A floor on negative log-probabilities (`min_log_prob: -1.0`) made it work. Without it the policy learned to repeat a token until its reply no longer parsed.
+ScriptDiff Triage ([`packages/scriptdiff_triage`](../packages/scriptdiff_triage/README.md)) is a defensive task: read the diff of an npm release against its last good release and say whether it is a supply-chain hijack, what to do (no action, escalate, quarantine), which hunks carry the harm, which hosts it talks to and what it does. The reward is computed from labels alone. We sampled 24 replies per train item from Gemma 4 26B-A4B, graded them, and trained a rank-64 LoRA on the attention projections with Halo's stock offline GRPO on one H200 ([recipe](../examples/grpo/offline/gemma4/offline-grpo-gemma4-26b-a4b-scriptdiff-lora.yaml)). Setting a floor on negative log-probabilities (`min_log_prob: -1.0`, from -0.5) on the same training rows raised greedy skill from 0.739 to 0.798 and made every reply parse (the first round left 14 unparsed). We did not retry on-policy resampling, where replies had started looping on one token, with that floor.
 
 ## Result
 
@@ -59,7 +59,7 @@ One RTX 6000 PRO (96 GB), about 15 minutes for three seeds, in Halo's public vLL
 
 ## Limits
 
-- Not a better detector: the gain is on benign releases. Sampling the base model three times and flagging only near-unanimous malicious verdicts reaches a similar operating point; the adapter gets there in one run.
+- Not a better detector: the gain is on benign releases. Reading one base reply and counting only its malicious verdicts (ignoring "suspicious") already gives 81.7% catch and 0.9% false alarms, close to the adapter's 81.0% and 0.4%. The adapter's edge is that its escalations can be acted on (false escalations 6.5% to 1.1%) and that it fills the evidence, host and behaviour fields better.
 - Dependency-only attacks (31 eval items) are missed by both models, and the adapter no longer calls them suspicious. It must not be the only gate.
 - 65 of the 189 eval attacks descend from Shai-Hulud worm campaigns that also appear in train. With 15 campaigns, the campaign-clustered interval on the skill gain touches zero; the false-alarm reduction's does not.
 - npm only, one answer per diff; the model never installs or runs anything.
