@@ -1,0 +1,47 @@
+# LoRA SFT: gpt-oss-20b on MedCalc-Bench Verified train (Qwen4-35B-A3B correct traces, build_sft_oss.py) plus
+# gpt-oss-20b self-replay, one H200, Halo 1.3.1 Hopper image, 203 steps (~15 min).
+# Live frozen sinks keep the trained policy equal to the served one; on Hopper only flex_attention carries them, and
+# packing is refused there, so rows are padded. The harmony template trains analysis + final (segment_closer masking).
+# Variant with tool-call self-replay rows (gen_tool_replay.py): the same recipe plus tools_field, so each row's tool
+# declarations reach the chat template. Launch from the repo root:
+#   python scripts/training/sft.py packages/medcalc_gptoss/configs/sft-gptoss-20b-medcalc-tools-lora.yaml
+model_name_or_path: unsloth/gpt-oss-20b-BF16
+attn_implementation: flex_attention
+reset_sinks: false
+chat_template: jinja-templates/gpt-oss/gpt-oss-harmony-reasoning-content.jinja
+force_chat_template: true
+model_init_kwargs: {output_router_logits: true, router_aux_loss_coef: 0.001}
+expert_parallel_size: 1
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_target_modules: [q_proj, k_proj, v_proj, o_proj, gate_up_proj, down_proj]
+gradient_checkpointing: true
+gradient_checkpointing_kwargs: {use_reentrant: false}
+dataset:
+- /data/sft/sft_train.jsonl
+conversation_field: messages
+tools_field: tools
+assistant_message_template: "<|start|>assistant"
+test_size: 0.02
+packing: false
+max_length: 8192
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 16
+num_train_epochs: 1.0
+learning_rate: 1.0e-04
+lr_scheduler_type: cosine
+warmup_steps: 10
+seed: 0
+save_strategy: epoch
+save_total_limit: 1
+save_only_model: true
+eval_strategy: steps
+eval_steps: 50
+output_dir: /data/out/oss-medcalc-sft
+logging_steps: 1
+logging_first_step: true
+report_to: none
+remove_unused_columns: false
+dataloader_num_workers: 2
