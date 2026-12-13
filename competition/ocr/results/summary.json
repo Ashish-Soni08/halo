@@ -1,0 +1,17 @@
+{
+ "model": "meta-models/Muse-Glimmer-30B@1297fd7dfeac4598948a5d15886968435c81c2b7",
+ "adapter": "ashish-soni08/muse-glimmer-30b-ocr-lora (r1 checkpoint-152, LoRA r16 language model only, 152 steps, 1 H200, 55 min)",
+ "sampling": "vLLM 0.32.0, temperature 0.6, max 8000 tokens, olmOCR v3 prompt, page rendered at 1288 px",
+ "dev_synthmix_200_docs_3_seeds": {"base_low": 68.66, "base_high": 77.55, "tuned_low": 76.89,
+   "tuned_minus_base_low": {"diff": 8.22, "ci95": [4.33, 12.59]}, "tuned_minus_base_high": {"diff": -0.67, "ci95": [-2.9, 1.79]},
+   "out_tokens_per_seed": {"base_low": [190085, 191574, 187433], "base_high": [481606, 478490, 488725], "tuned_low": [198052, 193596, 203458]}},
+ "olmocr_bench_full_1403_pages_seed0": {
+   "base_low": {"overall": 73.09, "by_category": {"arxiv_math": 78.0, "headers_footers": 56.1, "long_tiny_text": 83.9, "multi_column": 79.9, "old_scans": 44.9, "old_scans_math": 81.4, "tables": 87.5}, "out_tokens": 1571825, "gen_s": 645, "cut": 2},
+   "base_high": {"overall": 77.07, "by_category": {"arxiv_math": 78.4, "headers_footers": 83.3, "long_tiny_text": 82.6, "multi_column": 78.1, "old_scans": 46.6, "old_scans_math": 82.3, "tables": 88.3}, "out_tokens": 3967046, "gen_s": 1016, "cut": 18},
+   "tuned_low": {"overall": 74.48, "by_category": {"arxiv_math": 78.6, "headers_footers": 58.8, "long_tiny_text": 84.8, "multi_column": 80.7, "old_scans": 46.8, "old_scans_math": 82.8, "tables": 88.9}, "out_tokens": 1565778, "gen_s": 754, "cut": 1},
+   "tuned_minus_base_low": {"diff": 1.39, "ci95_stratified_page_bootstrap": [0.59, 2.14]},
+   "tuned_minus_base_high": {"diff": -2.59, "ci95_stratified_page_bootstrap": [-3.74, -1.56]}},
+ "ifeval_strict_prompt_low_effort_T0": {"base": 90.8, "tuned": 89.1, "n": 541},
+ "baselines_100_page_killtest": {"liteparse_ocria_nano_pdf": 52.7, "liteparse_ocria_nano_image": 42.9, "qwen4_35b_a3b": 67.6, "inkling2_mini": 66.8},
+ "ship_rule_preregistered": {"tuned_low_ge_base_low_plus_3_ci_gt_0": true, "beats_base_high": false, "efficiency_claim": false}
+}

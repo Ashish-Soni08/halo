@@ -5,41 +5,52 @@ update this file in the same commit as the manifest, and state no number here th
 
 ## Track
 
-- Track: <!-- for example opt-gemma or ft-gpt-oss -->
-- Model: <!-- its Hub ID, for example openai/gpt-oss-20b: the same value as extra.model in submission.yaml -->
-- Category (optimization tracks): <!-- data-processing | tokenization | sft-step-time | async-rl | weight-sync | other -->
-- Reference row (optimization tracks): <!-- the row ID, the same value as extra.reference_row in submission.yaml -->
-- Best-use tracks: <!-- modal, baseten, nebius, openrouter, firecrawl, lovable, white-circle, or none -->
-- Team lead: <!-- @github-handle -->
-- Branch of the public fork that holds the final code: <!-- for example work -->
+- Track: ft-meta
+- Model: meta-models/Muse-Glimmer-30B
+- Best-use tracks: modal
+- Team lead: @Ashish-Soni08
+- Branch of the public fork that holds the final code: ft-meta
 
 ## What changed and why
 
-<!-- Three to six sentences: what you changed, where in Halo, and why it is better. -->
+A LoRA adapter, trained with Halo's image-row SFT on one H200, makes Muse Glimmer 30B a better page-to-markdown OCR
+model at low reasoning effort. Glimmer transcribed each of 1,987 olmOCR-synthmix training pages four times; each page's
+own unit tests (text presence and order, tables, math, headers and footers) picked the best answer, with ties broken at
+random so shorter output is never favoured. A quarter of the rows pair a degraded scan (blur, rotation, noise, JPEG)
+with the clean target, and 12% are Glimmer's own general chat answers to keep its other skills. Code, recipe and eval
+live in `competition/ocr/`.
 
 ## Result
 
-<!-- The headline number without and with your change, the unit, and the conditions that fix it: GPU type and
-count, model, sequence length, batch size, seed, repeats. Then one line per measured point, slowdowns included. -->
+Full olmOCR-bench, 1,403 pages, reasoning effort low, temperature 0.6, sampling seed 0, H200: 73.09 (base) to 74.48
+(paired stratified bootstrap of the gain, 0.59 to 2.14), at the same output tokens (1.572M to 1.566M). Every category
+rises: arxiv_math 78.0 to 78.6, headers_footers 56.1 to 58.8, long_tiny_text 83.9 to 84.8, multi_column 79.9 to 80.7,
+old_scans 44.9 to 46.8, old_scans_math 81.4 to 82.8, tables 87.5 to 88.9. Base Glimmer at high effort scores 77.07.
+Held-out synthmix documents (200, none shared with training), 3 seeds: 68.66 to 76.89; base at high effort 77.55.
+IFEval strict prompt-level, low effort: 90.8 to 89.1.
 
 ## How to reproduce
 
 ```bash
-# the one command from run.command in submission.yaml
+python competition/ocr/eval_olmocr.py --adapter ashish-soni08/muse-glimmer-30b-ocr-lora --seeds 0 --limit 100
 ```
 
-<!-- GPUs it needs, the GPU type you measured on, and how many minutes it takes. -->
+One H200, about 6 minutes (100 pages, 1 seed). Drop `--limit` and `--seeds` for the full 3-seed bench, and drop
+`--adapter` for the base model. Training: `bash competition/ocr/train_sft.sh` (55 minutes on one H200).
 
 ## What it builds on
 
-<!-- Anyone else's published work you reused, with links, or "nothing". The same entries as builds_on. -->
+allenai/olmOCR-synthmix-1025 (ODC-BY) for training pages and their unit tests; allenai/olmOCR-bench (ODC-BY) and the
+olmocr bench scorer for evaluation; UltraChat 200k prompts for replay rows.
 
 ## Limits
 
-<!-- Where it does not help, what it costs, what you did not test. -->
+Most of the gain is in-distribution: +8.2 on held-out synthmix pages, +1.4 on olmOCR-bench. High-effort base Glimmer
+is still 2.6 points better on the bench, so this is a better low-effort OCR model, not a better OCR model overall.
+Bench numbers are one sampling seed per arm; IFEval drops 1.7 points; headers_footers stays far below high effort.
 
 ## Acknowledgment
 
 <!-- Filled once per participant, after reading the Competition Terms and the README of this branch. -->
 
-- Rules read and accepted by: <!-- @github-handle, YYYY-MM-DD -->
+- Rules read and accepted by: @Ashish-Soni08, 2026-12-04

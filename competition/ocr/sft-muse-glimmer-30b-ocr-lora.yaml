@@ -1,0 +1,50 @@
+# SFT (LoRA) — Muse Glimmer 30B on its own best page transcriptions (olmOCR unit tests pick the best of 4 samples),
+# image rows, one GPU (H100 80GB / H200). Rejection-sampling self-distillation for document OCR.
+# Launch: PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py <this config>
+
+model_name_or_path: meta-models/Muse-Glimmer-30B
+model_revision: 1297fd7dfeac4598948a5d15886968435c81c2b7
+use_liger_kernel: false
+
+dataset:
+- /data/ocr/sft_train.jsonl
+conversation_field: prompt
+test_size: 0.02
+
+use_peft: true
+lora_r: 16
+lora_alpha: 32
+lora_target_modules: '.*language_model\.layers\.\d+\.(self_attn\.(original_attention\.)?(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))'
+freeze_vision_tower: false  # adapters already freeze the base; the LoRA regex touches only the language model
+
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+num_train_epochs: 1.0
+gradient_accumulation_steps: 16
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 5.0e-05
+lr_scheduler_type: cosine
+warmup_steps: 10
+max_grad_norm: 1.0
+
+max_length: 8192
+packing: false
+
+output_dir: /data/out/sft-muse-glimmer-30b-ocr-lora
+eval_strategy: steps
+eval_steps: 50
+save_strategy: steps
+save_steps: 50
+save_total_limit: 3
+save_only_model: true
+logging_steps: 1
+logging_first_step: true
+report_to: none
+dataloader_num_workers: 4
+
+chat_template: jinja-templates/muse-glimmer/muse-glimmer-reasoning-effort.jinja
+force_chat_template: true
+reasoning_effort_field: reasoning_effort   # every row "low" (or the effort stage 1 picked); eval renders the same level
+assistant_message_template: "<|start|>assistant"
