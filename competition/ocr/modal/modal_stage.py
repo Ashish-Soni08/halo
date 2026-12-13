@@ -3,6 +3,9 @@
     modal run ocr/modal_stage.py::stage1                  # kill pages: base low, base high, dummy LoRA low; uploads runs/stage1/
     modal run ocr/modal_stage.py::score --run stage1      # olmocr unit tests on those replies (CPU)
     modal run --detach ocr/modal_stage.py::stage2 --effort low   # all synthmix pages, n=4, T=0.7; uploads runs/sample4/
+
+As-run record: its inputs came from the private working dataset above. The standalone path is train_sft.sh with the public
+dataset ashish-soni08/olmocr-glimmer-selfdistill, and eval_olmocr.py.
 """
 import json
 import subprocess

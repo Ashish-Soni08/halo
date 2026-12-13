@@ -3,6 +3,9 @@
     modal run --detach ocr/modal_train.py::train --tag r1
     modal run --detach ocr/modal_train.py::evals --arms base_low,base_high            # dev x3 seeds (no adapter needed)
     modal run --detach ocr/modal_train.py::evals --arms tuned_low --adapter r1 --bench --ifeval
+
+As-run record: its inputs came from the private working dataset above. The standalone path is train_sft.sh with the public
+dataset ashish-soni08/olmocr-glimmer-selfdistill, and eval_olmocr.py.
 """
 import json
 import subprocess

@@ -2,7 +2,7 @@
 
 Public, ungated data only (allenai/olmOCR-bench, ODC-BY). Renders each page at 1288 px on the long side, asks the model
 with olmOCR's v3 prompt through Halo's Glimmer template (reasoning effort low), and scores every seed with
-olmocr.bench's tests. Prints overall (mean of per-test pass rates, as the olmOCR paper's per-JSONL average) per seed,
+olmocr.bench's tests. Prints overall (mean of the 7 per-category pass rates, one per bench JSONL; per_test is also reported) per seed,
 their mean and stdev, and per-category scores.
 
 Needs: vllm (the public halo:vllm-0.32.0 image), pip install "olmocr[bench]" pypdfium2 "playwright==1.63.0" and
@@ -25,6 +25,16 @@ def render(src, dst, limit=0):
         page.render(scale=1288 / max(w, h)).to_pil().convert("RGB").save(out)
     return pdfs
 
+def preflight():
+    """Fail fast instead of silently scoring math tests as failures when a scorer dependency is missing."""
+    try:
+        import vllm, pypdfium2, olmocr.bench.tests  # noqa: F401
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as p:
+            p.chromium.launch().close()
+    except Exception as e:
+        sys.exit(f"eval_olmocr.py needs vllm (halo:vllm-0.32.0), olmocr[bench]==0.4.27, pypdfium2 and playwright chromium: {e!r}")
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--adapter"); ap.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
@@ -32,6 +42,7 @@ def main():
     ap.add_argument("--limit", type=int, default=0, help="first N pages only (smoke test)")
     ap.add_argument("--out", default="/tmp/olmocr-eval"); ap.add_argument("--revision", default="main")
     a = ap.parse_args()
+    preflight()
     from huggingface_hub import snapshot_download
     root = Path(snapshot_download("allenai/olmOCR-bench", repo_type="dataset", revision=a.revision,
                                   allow_patterns=["bench_data/*.jsonl", "bench_data/pdfs/**"]))
