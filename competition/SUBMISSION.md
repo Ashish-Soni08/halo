@@ -33,10 +33,11 @@ training), 3 seeds: 68.66 to 76.89; base at high effort 77.55. IFEval strict pro
 ## How to reproduce
 
 ```bash
-python competition/ocr/eval_olmocr.py --adapter ashish-soni08/muse-glimmer-30b-ocr-lora --seeds 0 --limit 100
+python competition/ocr/eval_olmocr.py --adapter ashish-soni08/muse-glimmer-30b-ocr-lora
 ```
 
-One H200, about 6 minutes (100 pages, 1 seed). Drop `--limit` and `--seeds` for the full 3-seed bench, and drop
+The full eval behind the headline: all 1,403 pages, seeds 0 1 2, on one H200, about 80 minutes (about 13 minutes of
+generation per seed, plus model load and scoring). Add `--limit 100 --seeds 0` for a 6-minute smoke, and drop
 `--adapter` for the base model. Training: `bash competition/ocr/train_sft.sh` (55 minutes on one H200).
 
 ## What it builds on

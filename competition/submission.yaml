@@ -54,11 +54,11 @@ base_commit: "2edfc96f20515d17341b90bbee25ac3186076df2"
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: "python competition/ocr/eval_olmocr.py --adapter ashish-soni08/muse-glimmer-30b-ocr-lora --seeds 0 --limit 100"
+  command: "python competition/ocr/eval_olmocr.py --adapter ashish-soni08/muse-glimmer-30b-ocr-lora"
   config: ""
   gpus: 1
   hardware: "H200"
-  minutes: 6.0
+  minutes: 80.0
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
@@ -166,7 +166,7 @@ writeup: ""         # address of your writeup on your HuggingFace Space or on Lo
                     # a "Platforms used" section.
 artifacts: []       # paths with logs, traces or profiles
 agents: []          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: "Pre-registered before training: tuned-low must beat base-low by 3 points on the held-out dev split (passed: +8.2, CI 4.3 to 12.6); a beats-high-effort claim needs +0.5 with CI above 0 (not met: -0.7 on dev, about -2.8 on the bench); an efficiency claim needs the lower bound vs high effort above -1 with 30% fewer tokens (tokens -59%, but lower bound -2.9: not met). Train and dev are document-disjoint (synthmix has one page per source PDF) and synthmix states no overlap with olmOCR-bench. The best answer per page is picked by unit tests with random tie-breaks, so chosen targets are not shorter than average (median 2,669 vs 2,660 characters). run.command is a 100-page, 1-seed smoke of the eval; eval_command is the full 3-seed bench. Baselines on 100 bench pages: LiteParse with OCRia-nano 52.7, Qwen4-35B-A3B 67.6, Inkling 2 Mini 66.8. One training run, Modal spend about $28."           # free form: anything else the judges should know
+notes: "Pre-registered before training: tuned-low must beat base-low by 3 points on the held-out dev split (passed: +8.2, CI 4.3 to 12.6); a beats-high-effort claim needs +0.5 with CI above 0 (not met: -0.7 on dev, about -2.8 on the bench); an efficiency claim needs the lower bound vs high effort above -1 with 30% fewer tokens (tokens -59%, but lower bound -2.9: not met). Train and dev are document-disjoint (synthmix has one page per source PDF) and synthmix states no overlap with olmOCR-bench. The best answer per page is picked by unit tests with random tie-breaks, so chosen targets are not shorter than average (median 2,669 vs 2,660 characters). run.command and eval_command are the same full eval behind the headline: all 1,403 olmOCR-bench pages, seeds 0 1 2, scored by the olmocr bench tests (about 13 minutes of generation per seed on one H200, plus model load and scoring; run.minutes is an estimate for all three seeds). Add --limit 100 --seeds 0 for a 6-minute smoke, or drop --adapter for the base model. Baselines on 100 bench pages: LiteParse with OCRia-nano 52.7, Qwen4-35B-A3B 67.6, Inkling 2 Mini 66.8. One training run, Modal spend about $28."           # free form: anything else the judges should know
 limitations: "The gain is large on held-out synthmix pages (+8.2) and small on olmOCR-bench (+1.4 over 3 seeds), so most of it is in-distribution. Base Glimmer at high reasoning effort is still about 2.8 points better on the bench (77.1, one seed); the adapter is a better low-effort OCR model, not a better OCR model overall. The high-effort reference is one seed; old_scans_math dips 0.2. IFEval drops 1.7 points. headers_footers stays far below high effort (59.0 vs 83.3). English and Latin-script pages only; no handwriting."     # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
