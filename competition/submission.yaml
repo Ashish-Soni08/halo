@@ -149,9 +149,9 @@ final_review: false
 #   3. Upload the archive to a Hugging Face repository, public by your final submission, and list its
 #      https://huggingface.co/ address here. An archive under 10 MB can be committed instead: list its path,
 #      for example trajectories.tar.gz.
-trajectories: ["https://huggingface.co/datasets/ashish-soni08/halo-agent-trajectories/resolve/main/medcalc.tar.gz", "https://huggingface.co/datasets/ashish-soni08/halo-agent-trajectories/resolve/main/shared.tar.gz", "https://huggingface.co/datasets/ashish-soni08/halo-agent-trajectories/tree/main/cloud/medcalc"]
+trajectories: ["https://huggingface.co/datasets/ashish-soni08/halo-agent-trajectories/resolve/main/medcalc.tar.gz", "https://huggingface.co/datasets/ashish-soni08/halo-agent-trajectories/resolve/main/shared.tar.gz", "https://huggingface.co/datasets/ashish-soni08/halo-agent-trajectories/tree/main/cloud/medcalc", "https://huggingface.co/datasets/ashish-soni08/halo-agent-trajectories/tree/main/cloud/medcalc-gptoss"]
 builds_on: ["https://huggingface.co/datasets/nsk7153/MedCalc-Bench-Verified", "https://huggingface.co/Qwen/Qwen4-35B-A3B (teacher traces)"]       # anyone else's published work you reused. You only get credit for what you add on top.
-writeup: ""         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
+writeup: "https://huggingface.co/spaces/ashish-soni08/medcalc-gptoss"         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
                     # without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
@@ -159,7 +159,7 @@ writeup: ""         # address of your writeup on your HuggingFace Space or on Lo
 artifacts: []       # paths with logs, traces or profiles
 agents: []          # coding agents used: - {name: "Claude Code", model: "..."}
 notes: ""           # free form: anything else the judges should know
-limitations: "One training run and seed. 9 to 10 points of the base deficit are replies that skip the ANSWER line; against the lenient base (53.4) the gain is +19.5. Taught by Qwen4-35B-A3B (79.2 on the same test), so it learns that model's reading of the calculators, including scoring conventions; remaining errors cluster in date and score conventions. General check is one seed on 1,465 items. Not tested at reasoning effort low or high."     # free form: where it does not help, what it costs, what you did not test
+limitations: "One training run and seed. About 3 points of the base deficit are replies that skip the ANSWER line; against the lenient base (53.4) the gain is +19.5. Taught by Qwen4-35B-A3B (79.2 on the same test), so it learns that model's reading of the calculators, including scoring conventions; remaining errors cluster in risk and severity scores. General check is one seed on 1,465 items. Not tested at reasoning effort low or high."     # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.

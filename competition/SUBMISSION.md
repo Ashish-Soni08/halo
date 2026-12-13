@@ -48,7 +48,7 @@ One H200, Halo vLLM image (vllm-0.32.0), about 10 minutes. `--model unsloth/gpt-
 
 ## Limits
 
-One training run and seed. 9 to 10 points of the base deficit are replies with no `ANSWER:` line; against the
+One training run and seed. About 3 points of the base deficit are replies with no `ANSWER:` line; against the
 lenient base the gain is +19.5. The model learns Qwen4's reading of the calculators, scoring conventions included.
 The general check is one seed. Reasoning effort low and high were not tested after training.
 
