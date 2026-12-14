@@ -120,7 +120,7 @@ finetune:
   generated_with: ["self: meta-models/Muse-Glimmer-30B (vLLM on Modal H200)"]
   eval_command: "python competition/ocr/eval_olmocr.py --adapter ashish-soni08/muse-glimmer-30b-ocr-lora"
   eval_data: "https://huggingface.co/datasets/allenai/olmOCR-bench"
-  post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
+  post: "https://x.com/Ashish_Soni08/status/2132268416325287988"
                         # about what you fine-tuned with Halo, with a link to your writeup
 
 # ------------------------------------------------------------------------------------------------------------
