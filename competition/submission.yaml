@@ -107,7 +107,7 @@ optimization:
   dataset: "openbmb/UltraFeedback"
   subset: "train"
   dataset_reason: "A training row: it trains on the data of the recipe it derives from (the rollout set of nemotron-3.5-lightning-offline-grpo-ep8, UltraFeedback prompts with scored completions), which FineWeb's raw text cannot replace."
-  post: ""          # Optional: address of your post on X (https://x.com/<you>/status/<number>) about your
+  post: "https://x.com/Ashish_Soni08/status/2132268418787381307"
                     # optimization, with a link to your writeup. Recommended for your final submission.
 
 # ------------------------------------------------------------------------------------------------------------
