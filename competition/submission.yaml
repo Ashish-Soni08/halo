@@ -122,7 +122,7 @@ finetune:
   generated_with: ["Hugging Face Jobs (vLLM): google/gemma-4-26B-A4B-it"]    # models that generated the data, each as "<service>: <model>"
   eval_command: "python packages/scriptdiff_triage/scripts/eval_vllm.py --adapter ashish-soni08/gemma-4-26b-a4b-scriptdiff-lora"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
   eval_data: "https://huggingface.co/datasets/ashish-soni08/scriptdiff-triage (tag v0.2.0, data/eval.jsonl)"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
-  post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
+  post: "https://x.com/Ashish_Soni08/status/2132268404866163036"
                         # about what you fine-tuned with Halo, with a link to your writeup
 
 # ------------------------------------------------------------------------------------------------------------
